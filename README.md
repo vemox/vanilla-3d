@@ -1,6 +1,6 @@
 # @vemox/vanilla-3d
 
-Zero-dependency 3D plots on canvas. **Early development, not published.** Nine plots exist, all partial: `scatter3D`, `bubble3D`, `line3D`, `parametricCurve3D`, `bar3D`, `surface3D`, `wireframe3D`, `contour3D`, `text3D`. See `docs/STATUS.md`.
+Zero-dependency 3D plots on canvas. **Early development, not published.** 179 plots exist, all partial; `xrAdapter` is not implemented. Only the first nine have demos, goldens and browser checks. See `docs/STATUS.md`.
 
 ```ts
 // tree-shaken
