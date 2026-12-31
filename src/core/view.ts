@@ -105,6 +105,7 @@ export function mountView(container: HTMLElement, options: ViewOptions, factorie
       "tooltip-border": css(style["tooltip-border-color"]), "tooltip-radius": `${style["tooltip-radius"]}px`,
       "tooltip-padding": `${style["tooltip-padding"]}px`, "tooltip-max-width": `${style["tooltip-max-width"]}px`,
       "tooltip-z": `${style["tooltip-z-index"]}`,
+      hover: css(style["hover-color"]), selection: css(style["selection-color"]),
     };
     for (const [key, value] of Object.entries(vars)) card.style.setProperty(`--_v3d-${key}`, value);
     measure ??= document.createElement("canvas").getContext("2d")!;

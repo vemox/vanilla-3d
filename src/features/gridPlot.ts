@@ -2,27 +2,14 @@
 import { mat4, project, screenRay, type Vec3 } from "../core/math.ts";
 import { tickFormatter, niceStep } from "../core/scale.ts";
 import { css, type Style } from "../core/theme.ts";
-import { V3DError } from "../core/errors.ts";
-import { mesh, range, rayTriangle, toGrid, toRow, VERTEX, type Grid, type GridData, type Mesh } from "../geometry/grid.ts";
+import { mesh, range, rayTriangle, toGrid, VERTEX, type Grid, type GridData, type Mesh } from "../geometry/grid.ts";
 import { canvasRenderer } from "../render/canvas2d/renderer.ts";
 import type { Scene } from "../render/scene.ts";
 import { webglRenderer } from "../render/webgl2/renderer.ts";
+import { gridApply, gridMethods, trimRows, type GridEdit, type GridRegion, type GridRow } from "./gridData.ts";
 import { commonHandle, shell, type ShellDiagnostics, type ShellEvents, type ShellHandle, type ShellOptions } from "./shell.ts";
 
-export type { GridData };
-
-export interface GridRow {
-  /** Must be larger than the last z. */
-  z: number;
-  values: ArrayLike<number>;
-}
-
-export interface GridRegion {
-  column: number;
-  row: number;
-  /** Rows of values that replace the block starting at `column`, `row`. */
-  values: readonly ArrayLike<number>[];
-}
+export type { GridData, GridRegion, GridRow };
 
 export interface PickedCell {
   /** `x,z` of the vertex; the argument of `select`. */
@@ -73,15 +60,13 @@ export interface GridKind {
   dispose?(): void;
 }
 
-type Queued = { kind: "row"; row: GridRow } | { kind: "region"; region: GridRegion };
-
 export function gridPlot<O extends GridOptions>(container: HTMLElement, opts: O, kind: GridKind, extras: (stage: HTMLElement) => {
   show(colors: readonly string[], min: string, max: string): void;
   hide(): void;
   destroy(): void;
 }): GridHandle<O> {
   let grid: Grid = { x: [], z: [], rows: [] };
-  const base = shell<Queued, GridData, PickedCell>(container, opts, [
+  const base = shell<GridEdit, GridData, PickedCell>(container, opts, [
     ...(opts.renderer === "canvas2d"
       ? []
       : [(c: HTMLCanvasElement, lost: () => void, restored: () => void) => webglRenderer(c, opts.context === "own", lost, restored)]),
@@ -139,31 +124,7 @@ export function gridPlot<O extends GridOptions>(container: HTMLElement, opts: O,
     return key(vertex % grid.x.length, Math.floor(vertex / grid.x.length));
   };
 
-  const trim = (): void => {
-    const extra = opts.maxRows === undefined ? 0 : grid.z.length - Math.max(2, opts.maxRows);
-    if (extra <= 0) return;
-    grid.z.splice(0, extra);
-    grid.rows.splice(0, extra);
-  };
-
-  const apply = (entry: Queued): void => {
-    if (entry.kind === "row") {
-      const { z, values } = entry.row;
-      if (!Number.isFinite(z) || (grid.z.length && z <= grid.z.at(-1)!) || values.length !== grid.x.length) return base.skip(1);
-      grid.z.push(z);
-      grid.rows.push(toRow(values, grid.x.length));
-      trim();
-    } else {
-      const { column, row, values } = entry.region;
-      values.forEach((line, j) => {
-        const target = grid.rows[row + j];
-        for (let i = 0; i < line.length; i++) {
-          if (!target || column + i < 0 || column + i >= target.length) base.skip(1);
-          else target[column + i] = Number.isFinite(line[i]!) ? line[i]! : NaN;
-        }
-      });
-    }
-  };
+  const apply = gridApply(() => grid, () => opts.maxRows, (rows) => base.skip(rows));
 
   const drawMarkers = (): void => {
     const list = [...selected, ...(base.hovered && !selected.has(base.hovered) ? [base.hovered] : [])].slice(0, 256);
@@ -202,7 +163,7 @@ export function gridPlot<O extends GridOptions>(container: HTMLElement, opts: O,
     anchor: (id) => (locate(id) ? anchor(id) : [0, 0, 0]),
     reset: (list) => {
       grid = toGrid(list[0]!);
-      trim();
+      trimRows(grid, opts.maxRows);
       frame.changed(true);
     },
     apply,
@@ -256,23 +217,7 @@ export function gridPlot<O extends GridOptions>(container: HTMLElement, opts: O,
 
   const handle: GridHandle<O> = {
     ...commonHandle(base),
-    setData(data) {
-      if (view.destroyed) return;
-      // Validate now, so that the caller gets the error.
-      toGrid(data);
-      base.replace([data]);
-    },
-    appendData(input) {
-      if (view.destroyed) return;
-      const rows = (Array.isArray(input) ? input : [input]) as GridRow[];
-      base.push(rows.map((row): Queued => ({ kind: "row", row })));
-    },
-    patchData(region) {
-      if (view.destroyed) return;
-      if (!Number.isInteger(region.column) || !Number.isInteger(region.row)) throw new V3DError("invalid-input", "column and row must be integers");
-      base.push([{ kind: "region", region }]);
-    },
-    clear: () => handle.setData({ x: [], z: [], values: [] }),
+    ...gridMethods(base),
     update(patch) {
       Object.assign(opts, patch);
       if ("theme" in patch || "style" in patch) view.readStyle();

@@ -1,15 +1,19 @@
 {
   "$schema": "https://jsr.io/schema/config-file.v1.json",
   "name": "@vemox/vanilla-3d",
-  "version": "0.1.0",
+  "version": "0.0.1",
   "license": "Apache-2.0",
   "exports": {
     ".": "./src/index.ts",
     "./bar3D": "./src/plots/bar3D.ts",
     "./bubble3D": "./src/plots/bubble3D.ts",
+    "./contour3D": "./src/plots/contour3D.ts",
     "./line3D": "./src/plots/line3D.ts",
     "./parametricCurve3D": "./src/plots/parametricCurve3D.ts",
     "./scatter3D": "./src/plots/scatter3D.ts",
+    "./surface3D": "./src/plots/surface3D.ts",
+    "./text3D": "./src/plots/text3D.ts",
+    "./wireframe3D": "./src/plots/wireframe3D.ts",
     "./live": "./src/live/index.ts",
     "./styles": "./src/styles.ts"
   },

@@ -100,7 +100,9 @@ await check("a live source feeds the plot, reports status and closes on destroy"
   let returned = false;
   async function* feed() { try { for (let i = 0; ; i++) { yield { x: i, y: i % 7, z: 0 }; await new Promise((r) => setTimeout(r, 1)); } } finally { returned = true; } }
   const stream = fromAsyncIterable(plot, feed());
-  await new Promise((r) => setTimeout(r, 600)); await frames();
+  // Wait for the window to overflow; how fast timers run depends on the machine.
+  for (const end = Date.now() + 15000; Date.now() < end && plot.getDiagnostics().droppedRows === 0;) await new Promise((r) => setTimeout(r, 50));
+  await frames();
   const points = plot.getDiagnostics().points; plot.destroy();
   await new Promise((r) => setTimeout(r, 50));
   return points === 100 && returned && stream.status === "closed" && seen.includes("open") && seen.at(-1) !== "reconnecting";`);
@@ -175,6 +177,81 @@ await check("bars upsert by key, tween, stack and are picked by ray in both rend
     const state = { bars: plot.getDiagnostics().bars, shrunk: after < before / 3, animated, idle, hit: hit?.x };
     out.push(state.bars === 2 && state.shrunk && animated && idle && hit?.x === "a" ? true : { renderer, before, after, ...state });
     plot.destroy();
+  }
+  return out.every((v) => v === true) || out;`);
+
+await check("surface and wireframe: live rows scroll, regions patch, holes, picking, bad input", `
+  const count = ${count};
+  const out = [];
+  for (const [name, renderer] of [["surface3D", "auto"], ["surface3D", "canvas2d"], ["wireframe3D", "auto"]]) {
+    const { box, plot } = await mountAs(name, { renderer, maxRows: 3, fill: "solid", domain: [0, 2],
+      data: { x: [0, 1, 2], z: [0, 1, 2], values: [[1, 1, 1], [1, 1, 1], [1, 1, 1]] },
+      style: { "series-1": "red", "wireframe-color": "red", background: "black", ambient: 1, "camera-azimuth": 0, "camera-elevation": 60, "line-width": 4 } });
+    await frames();
+    const full = await count(plot, ${red});
+    let hit; plot.on("click", (p) => (hit = p));
+    const stage = box.querySelector(".v3d-stage"), r = stage.getBoundingClientRect();
+    stage.setPointerCapture = () => {};
+    const at = { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, bubbles: true, pointerId: 1, button: 0 };
+    stage.dispatchEvent(new PointerEvent("pointerdown", at)); stage.dispatchEvent(new PointerEvent("pointerup", at));
+    plot.patchData({ column: 0, row: 0, values: [[NaN, NaN, NaN], [NaN, NaN, NaN]] }); await frames();
+    const holed = await count(plot, ${red});
+    plot.appendData([{ z: 3, values: [1, 1, 1] }, { z: 1, values: [1, 1, 1] }, { z: 4, values: [1] }]); await frames();
+    const d = plot.getDiagnostics(), z = JSON.parse(plot.exportJSON()).data.z;
+    let code; try { plot.setData({ x: [1, 0], z: [0, 1], values: [1, 1, 1, 1] }); } catch (e) { code = e.code; }
+    const ok = full > 200 && holed < full * 0.6 && hit?.y === 1 && d.rows === 3 && d.skippedRows === 2 && String(z) === "1,2,3" && code === "invalid-input";
+    out.push(ok || { name, renderer, full, holed, hit, rows: d.rows, skipped: d.skippedRows, z, code }); plot.destroy();
+  }
+  return out.every((v) => v === true) || out;`);
+
+await check("contour levels follow live rows, are picked in both renderers and reject bad input", `
+  const count = ${count};
+  const out = [];
+  for (const renderer of ["auto", "canvas2d"]) {
+    const { box, plot } = await mountAs("contour3D", { renderer, color: "solid", levels: [0.5], maxRows: 3, domain: [0, 1],
+      data: { x: [0, 1], z: [0, 1], values: [[0, 1], [0, 1]] },
+      style: { "series-1": "red", "hover-color": "lime", background: "black", "line-width": 4, "camera-azimuth": 0, "camera-elevation": 89 } });
+    await frames();
+    const drawn = await count(plot, ${red});
+    let hit; plot.on("hover", (p) => (hit = p));
+    const stage = box.querySelector(".v3d-stage"), r = stage.getBoundingClientRect();
+    stage.dispatchEvent(new PointerEvent("pointermove", { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, bubbles: true, pointerId: 1 }));
+    await frames();
+    const marked = await count(plot, (r, g, b) => g > 200 && r < 40);
+    plot.appendData([{ z: 2, values: [0, 0] }, { z: 2, values: [0, 1] }, { z: 3, values: [0, 0] }]); await frames();
+    const d = plot.getDiagnostics(), z = JSON.parse(plot.exportJSON()).data.z;
+    plot.update({ levels: [5] }); await frames();
+    const none = await count(plot, (r, g, b) => (r > 200 && g < 40) || (g > 200 && r < 40));
+    let code; try { plot.setData({ x: [1, 0], z: [0, 1], values: [1, 1, 1, 1] }); } catch (e) { code = e.code; }
+    const ok = drawn > 100 && marked > 100 && hit?.level === 0.5 && d.levels === 1 && d.skippedRows === 1 && String(z) === "1,2,3" && none === 0 && code === "invalid-input";
+    out.push(ok || { renderer, drawn, marked, hit, d, z, none, code }); plot.destroy();
+  }
+  return out.every((v) => v === true) || out;`);
+
+await check("text labels upsert, patch and remove, stay text, are picked and never overlap", `
+  const out = [];
+  for (const renderer of ["auto", "canvas2d"]) {
+    const { box, plot } = await mountAs("text3D", { renderer, live: { maxPoints: 3 }, domain: { x: [0, 2], y: [0, 2], z: [0, 2] },
+      style: { "camera-azimuth": 0, "camera-elevation": 0 }, data: [{ id: "a", x: 1, y: 1, z: 1, text: "<b>first</b>", priority: 2 }, { id: "b", x: 1, y: 1, z: 1, text: "hidden behind", priority: 1 }, { x: 0, y: 0, z: 0, text: 5 }] });
+    await frames();
+    const shown = () => [...box.querySelectorAll(".v3d-text:not([hidden])")].map((e) => e.textContent);
+    const first = String(shown()), html = box.querySelector(".v3d-text b");
+    let clicked; plot.on("click", (p) => (clicked = p));
+    const stage = box.querySelector(".v3d-stage"), label = box.querySelector(".v3d-text").getBoundingClientRect();
+    stage.setPointerCapture = () => {};
+    const at = { clientX: label.left + label.width / 2, clientY: label.top + label.height / 2, bubbles: true, pointerId: 1, button: 0 };
+    stage.dispatchEvent(new PointerEvent("pointerdown", at)); stage.dispatchEvent(new PointerEvent("pointerup", at));
+    await frames();
+    const state = box.querySelector(".v3d-text").dataset.state;
+    plot.applyBatch([{ op: "upsert", rows: { id: "b", x: 2, y: 2, z: 1, text: "moved" } }, { op: "patch", changes: [{ id: "a", text: "renamed" }, { id: "none", x: 1 }] }]);
+    await frames();
+    const second = shown().sort().join();
+    plot.appendData([{ id: "c", x: 0, y: 0, z: 0, text: "c" }, { id: "d", x: 2, y: 0, z: 1, text: "d" }, { id: "d", x: 0, y: 0, z: 0, text: "again" }]); await frames();
+    const d = plot.getDiagnostics();
+    plot.removeData(["c", "d", "b"]); await frames();
+    const ok = first === "<b>first</b>" && !html && clicked?.id === "a" && state === "selected" && second === "moved,renamed" &&
+      d.texts === 3 && d.evictedRows === 1 && d.skippedRows === 3 && plot.getDiagnostics().texts === 0 && shown().length === 0;
+    out.push(ok || { renderer, first, state, second, clicked, d }); plot.destroy();
   }
   return out.every((v) => v === true) || out;`);
 

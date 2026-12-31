@@ -53,3 +53,8 @@
 .v3d-colorbar i { width: 12px; height: 96px; border-radius: 2px; }
 .v3d-colorbar[hidden], .v3d-marker[hidden] { display: none; }
 .v3d-marker { position: absolute; left: 0; top: 0; width: 10px; height: 10px; margin: -7px 0 0 -7px; border: 2px solid; border-radius: 50%; pointer-events: none; }
+.v3d-texts { position: absolute; inset: 0; pointer-events: none; }
+.v3d-text { position: absolute; left: 0; top: 0; box-sizing: border-box; padding: 1px 4px; white-space: pre; color: var(--_v3d-foreground); background: var(--_v3d-background); border: 1px solid var(--_v3d-border); border-radius: 4px; }
+.v3d-text[data-state="hovered"] { border-color: var(--_v3d-hover); }
+.v3d-text[data-state="selected"] { border-color: var(--_v3d-selection); }
+.v3d-text[hidden] { display: none; }

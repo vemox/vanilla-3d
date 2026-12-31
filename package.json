@@ -1,15 +1,9 @@
 {
   "name": "@vemox/vanilla-3d",
-  "version": "0.1.0",
+  "version": "0.0.1",
   "description": "Zero-dependency 3D plots on canvas for TypeScript and JavaScript.",
   "license": "Apache-2.0",
   "author": "vemox",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/vemox/vanilla-3d.git"
-  },
-  "bugs": "https://github.com/vemox/vanilla-3d/issues",
-  "homepage": "https://vemox.github.io/vanilla-3d/",
   "type": "module",
   "sideEffects": [
     "**/*.css"
@@ -28,6 +22,10 @@
       "types": "./dist/plots/bubble3D.d.ts",
       "default": "./dist/plots/bubble3D.js"
     },
+    "./contour3D": {
+      "types": "./dist/plots/contour3D.d.ts",
+      "default": "./dist/plots/contour3D.js"
+    },
     "./line3D": {
       "types": "./dist/plots/line3D.d.ts",
       "default": "./dist/plots/line3D.js"
@@ -39,6 +37,18 @@
     "./scatter3D": {
       "types": "./dist/plots/scatter3D.d.ts",
       "default": "./dist/plots/scatter3D.js"
+    },
+    "./surface3D": {
+      "types": "./dist/plots/surface3D.d.ts",
+      "default": "./dist/plots/surface3D.js"
+    },
+    "./text3D": {
+      "types": "./dist/plots/text3D.d.ts",
+      "default": "./dist/plots/text3D.js"
+    },
+    "./wireframe3D": {
+      "types": "./dist/plots/wireframe3D.d.ts",
+      "default": "./dist/plots/wireframe3D.js"
     },
     "./live": {
       "types": "./dist/live/index.d.ts",
@@ -59,13 +69,10 @@
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "npm run build && node scripts/audit.mjs && node scripts/size.mjs && node --test \"test/*.test.ts\"",
+    "test": "npm run build && tsc -p test/types && node scripts/audit.mjs && node scripts/size.mjs && node --test \"test/*.test.ts\"",
     "visual": "node scripts/visual.mjs",
     "check": "node scripts/check.mjs",
     "bench": "node scripts/bench.mjs",
-    "site:build": "npm run build && node site/build.mjs",
-    "site:check": "node --test \"site/boundary/*.test.mjs\" site/docs-kit/verify/docs-kit.test.mjs",
-    "site:serve": "node site/serve.mjs",
     "prepack": "npm run build"
   },
   "devDependencies": {
