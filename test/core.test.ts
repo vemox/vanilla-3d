@@ -80,6 +80,17 @@ test("a growing store reuses removed slots and keeps bounds right", () => {
   assert.equal(s.bounds(), null);
 });
 
+test("insertion order survives ring wrap and slot reuse", () => {
+  const ring = new PointStore(3);
+  for (const id of ["a", "b", "c", "d"]) ring.add(0, 0, 0, 0, 1, id);
+  assert.deepEqual(ring.inOrder().map((s) => ring.ids[s]), ["b", "c", "d"]);
+  const store = new PointStore();
+  for (const id of ["a", "b", "c"]) store.add(0, 0, 0, 0, 1, id);
+  store.remove("b");
+  store.add(0, 0, 0, 0, 1, "d");
+  assert.deepEqual(store.inOrder().map((s) => store.ids[s]), ["a", "c", "d"]);
+});
+
 test("timestamps keep their precision relative to the origin", () => {
   const s = new PointStore();
   s.add(1_800_000_000_000, 0, 0, 0, 1);

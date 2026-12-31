@@ -14,6 +14,8 @@ export interface PointRow {
   series?: number | string;
   /** Multiplier of `--v3d-point-size`. */
   size?: number;
+  /** The measured value of a bubble. */
+  value?: number;
 }
 
 export const ALIVE = 1;
@@ -28,6 +30,12 @@ export class PointStore {
   /** Values minus `origin`, small enough for 32-bit floats. */
   positions: Float32Array;
   sizes: Float32Array;
+  /** Raw value behind a size, such as a bubble's. */
+  weights: Float64Array;
+  /** Arrival number of the row in each slot. */
+  private seq: Float64Array;
+  private added = 0;
+  private reused = false;
   /** Two bytes per slot: series index, flags. */
   meta: Uint8Array;
   ids: (RowId | undefined)[] = [];
@@ -57,6 +65,8 @@ export class PointStore {
     this.positions = new Float32Array(this.capacity * 3);
     this.sizes = new Float32Array(this.capacity);
     this.meta = new Uint8Array(this.capacity * 2);
+    this.weights = new Float64Array(this.capacity);
+    this.seq = new Float64Array(this.capacity);
     this.blocks = emptyBlocks(Math.ceil(this.capacity / BLOCK));
   }
 
@@ -78,6 +88,7 @@ export class PointStore {
         this.evicted++;
       }
     } else {
+      if (this.free.length) this.reused = true;
       slot = this.free.pop() ?? this.used;
       if (slot >= this.capacity) this.grow();
     }
@@ -85,6 +96,7 @@ export class PointStore {
     this.meta[slot * 2 + 1] = ALIVE;
     this.alive++;
     this.ids[slot] = id;
+    this.seq[slot] = this.added++;
     if (id !== undefined) this.byId.set(id, slot);
     this.set(slot, x, y, z, series, size);
     return slot;
@@ -117,6 +129,24 @@ export class PointStore {
     this.mark(slot);
   }
 
+  /** Live slots in the order their rows arrived. */
+  inOrder(): number[] {
+    const out: number[] = [];
+    const start = this.rolling && this.used === this.capacity ? this.head : 0;
+    for (let i = 0; i < this.used; i++) {
+      const slot = (start + i) % this.used;
+      if (this.isAlive(slot)) out.push(slot);
+    }
+    if (this.reused) out.sort((a, b) => this.seq[a]! - this.seq[b]!);
+    return out;
+  }
+
+  setSize(slot: number, size: number): void {
+    if (this.sizes[slot] === Math.fround(size)) return;
+    this.sizes[slot] = size;
+    this.mark(slot);
+  }
+
   remove(id: RowId): boolean {
     const slot = this.byId.get(id);
     if (slot === undefined) return false;
@@ -131,6 +161,7 @@ export class PointStore {
     this.byId.clear();
     this.free = [];
     this.used = this.alive = this.head = 0;
+    this.reused = false;
     this.hasOrigin = false;
     this.blocks = emptyBlocks(this.blocks.length / 6);
     this.staleBlocks.clear();
@@ -214,9 +245,13 @@ export class PointStore {
     positions.set(this.positions);
     sizes.set(this.sizes);
     meta.set(this.meta);
+    const weights = new Float64Array(capacity);
+    const seq = new Float64Array(capacity);
+    weights.set(this.weights);
+    seq.set(this.seq);
     const blocks = emptyBlocks(Math.ceil(capacity / BLOCK));
     blocks.set(this.blocks);
-    Object.assign(this, { capacity, values, positions, sizes, meta, blocks });
+    Object.assign(this, { capacity, values, positions, sizes, meta, weights, seq, blocks });
   }
 }
 

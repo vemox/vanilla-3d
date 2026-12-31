@@ -9,13 +9,13 @@ const update = process.argv.includes("--update");
 mkdirSync(at("golden"), { recursive: true });
 mkdirSync(at("out"), { recursive: true });
 let failed = 0;
-for (const dpr of [1, 2]) {
+for (const plot of ["scatter3D", "bubble3D", "line3D"]) for (const dpr of [1, 2]) {
   for (const scheme of ["dark", "light"]) {
     const browser = await open({ dpr, scheme });
-    await browser.goto("demos/scatter3D.html");
+    await browser.goto(`demos/${plot}.html`);
     await browser.evaluate("new Promise(r => setTimeout(r, 500))");
     const shot = await browser.screenshot();
-    const name = `scatter3D-${scheme}-${dpr}x.png`;
+    const name = `${plot}-${scheme}-${dpr}x.png`;
     writeFileSync(at(`out/${name}`), shot);
     if (browser.errors.length) {
       console.log(`${name}: page errors, not compared`);

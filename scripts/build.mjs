@@ -36,6 +36,7 @@ const pkg = JSON.parse(readFileSync(at("package.json"), "utf8"));
 pkg.exports = {
   ".": entry("index"),
   ...Object.fromEntries(plots.map((p) => [`./${p}`, entry(`plots/${p}`)])),
+  "./live": entry("live/index"),
   "./styles": entry("styles"),
   "./style.css": { types: "./dist/style.css.d.ts", default: "./dist/style.css" },
   "./package.json": "./package.json",
@@ -49,6 +50,7 @@ write("jsr.json", JSON.stringify({
   exports: {
     ".": "./src/index.ts",
     ...Object.fromEntries(plots.map((p) => [`./${p}`, `./src/plots/${p}.ts`])),
+    "./live": "./src/live/index.ts",
     "./styles": "./src/styles.ts",
   },
   publish: { include: ["src/**/*.ts", "README.md", "LICENSE", "jsr.json"] },

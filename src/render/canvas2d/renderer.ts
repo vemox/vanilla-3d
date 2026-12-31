@@ -23,6 +23,7 @@ export function canvasRenderer(canvas: HTMLCanvasElement): Renderer | null {
         if (set.width <= 0) continue;
         ctx.strokeStyle = css(set.color);
         ctx.lineWidth = set.width;
+        ctx.lineCap = set.solid ? "round" : "butt";
         ctx.beginPath();
         const d = set.data;
         for (let i = 0; i < d.length; i += 6) {
@@ -50,8 +51,16 @@ export function canvasRenderer(canvas: HTMLCanvasElement): Renderer | null {
         ctx.globalAlpha = points.meta[s * 2 + 1]! & SELECTED ? 1 : scene.dim;
         ctx.fillStyle = css(scene.palette[points.meta[s * 2]! % scene.palette.length]!);
         ctx.beginPath();
-        ctx.arc(x, y, (scene.pointSize * points.sizes[s]!) / 2, 0, Math.PI * 2);
+        const radius = (scene.pointSize * points.sizes[s]!) / 2;
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
         ctx.fill();
+        if (scene.rim > 0 && radius > scene.rim * 4) {
+          ctx.strokeStyle = css(scene.background);
+          ctx.lineWidth = scene.rim;
+          ctx.beginPath();
+          ctx.arc(x, y, radius - scene.rim / 2, 0, Math.PI * 2);
+          ctx.stroke();
+        }
       }
       ctx.globalAlpha = 1;
       ctx.lineWidth = scene.ringWidth;

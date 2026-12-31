@@ -93,6 +93,54 @@ await check("100 create and destroy cycles leave no nodes behind, destroy is ide
   for (let i = 0; i < 100; i++) { const { box, plot } = mount({ data: ${rows} }); if (i % 10 === 0) await frames(1); plot.destroy(); plot.destroy(); box.remove(); }
   return document.getElementsByTagName("*").length === before;`);
 
+await check("a live source feeds the plot, reports status and closes on destroy", `
+  const { fromAsyncIterable } = await import("../dist/live/index.js");
+  const { plot } = mount({ live: { mode: "rolling", maxPoints: 100 } });
+  const seen = []; plot.on("streamstatus", (s) => seen.push(s));
+  let returned = false;
+  async function* feed() { try { for (let i = 0; ; i++) { yield { x: i, y: i % 7, z: 0 }; await new Promise((r) => setTimeout(r, 1)); } } finally { returned = true; } }
+  const stream = fromAsyncIterable(plot, feed());
+  await new Promise((r) => setTimeout(r, 600)); await frames();
+  const points = plot.getDiagnostics().points; plot.destroy();
+  await new Promise((r) => setTimeout(r, 50));
+  return points === 100 && returned && stream.status === "closed" && seen.includes("open") && seen.at(-1) !== "reconnecting";`);
+
+/** Count pixels of one pure colour in the exported image. */
+const count = `async (plot, test) => {
+  const image = await createImageBitmap(await plot.exportPNG());
+  const c = new OffscreenCanvas(image.width, image.height).getContext("2d"); c.drawImage(image, 0, 0);
+  const p = c.getImageData(0, 0, image.width, image.height).data;
+  let n = 0; for (let i = 0; i < p.length; i += 4) if (test(p[i], p[i + 1], p[i + 2])) n++;
+  return n;
+}`;
+const red = "(r, g, b) => r > 200 && g < 40 && b < 40";
+
+await check("bubble area follows value, bad values are skipped, a new maximum rescales", `
+  const count = ${count};
+  const { plot } = await mountAs("bubble3D", { data: [{ id: "a", x: 1, y: 1, z: 1, value: 100 }, { x: 0, y: 0, z: 0, value: -1 }, { x: 0, y: 0, z: 0 }],
+    domain: { x: [0, 2], y: [0, 2], z: [0, 2] }, style: { "series-1": "red", background: "black", "bubble-max-size": 60, "bubble-outline-width": 0 } });
+  await frames();
+  const big = await count(plot, ${red});
+  plot.appendData({ id: "b", x: 0, y: 2, z: 0, series: 1, value: 400 }); await frames();
+  const small = await count(plot, ${red});
+  const d = plot.getDiagnostics(); plot.destroy();
+  const ratio = big / small;
+  return (d.skippedRows === 2 && Math.abs(big - Math.PI * 900) < 200 && ratio > 3.4 && ratio < 4.6) || { big, small, skipped: d.skippedRows };`);
+
+await check("a line joins the rows of a series in both renderers and follows upserts", `
+  const count = ${count};
+  const out = [];
+  for (const renderer of ["auto", "canvas2d"]) {
+    const { plot } = await mountAs("line3D", { renderer, data: [{ id: "a", x: 0, y: 1, z: 1 }, { id: "b", x: 2, y: 1, z: 1 }],
+      domain: { x: [0, 2], y: [0, 2], z: [0, 2] }, style: { "series-1": "red", background: "black", "line-width": 4, "point-size": 1, "camera-azimuth": 0, "camera-elevation": 0 } });
+    await frames();
+    const flat = await count(plot, ${red});
+    plot.upsertData({ id: "b", x: 0.2, y: 1, z: 1 }); await frames();
+    const short = await count(plot, ${red});
+    out.push(flat > 300 && short < flat / 4 ? true : { renderer, flat, short }); plot.destroy();
+  }
+  return out.every((v) => v === true) || out;`);
+
 if (browser.errors.length) { failed++; console.log(browser.errors.slice(0, 3).join("\n")); }
 await browser.close();
 process.exitCode = failed ? 1 : 0;

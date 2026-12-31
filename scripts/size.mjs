@@ -1,4 +1,4 @@
-/** Gzip size of each plot's import graph. Fails on a budget break or a plot importing a plot. */
+/** Gzip size of each plot's import graph. Fails on a budget break, or a plot importing a plot or ./live. */
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -20,7 +20,7 @@ export function sizes(dist) {
     const entry = join(dist, "plots", file);
     const files = [...graph(entry)];
     const bytes = files.reduce((sum, f) => sum + gzipSync(readFileSync(f)).length, 0);
-    const foreign = files.filter((f) => f !== entry && (f.includes(`${sep}plots${sep}`) || f.endsWith("registry.js")));
+    const foreign = files.filter((f) => f !== entry && (f.includes(`${sep}plots${sep}`) || f.endsWith("registry.js") || f.includes(`${sep}live${sep}`)));
     return { plot: file.slice(0, -3), bytes, budget: BUDGET.simple, files: files.length, foreign };
   });
 }

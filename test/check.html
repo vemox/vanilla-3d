@@ -6,6 +6,12 @@
 <script type="module">
 import { scatter3D } from "../dist/plots/scatter3D.js";
 window.scatter3D = scatter3D;
+window.mountAs = async (name, options) => {
+  const box = document.createElement("div");
+  box.className = "box";
+  document.querySelector("#host").append(box);
+  return { box, plot: (await import(`../dist/plots/${name}.js`))[name](box, options) };
+};
 window.mount = (options) => {
   const box = document.createElement("div");
   box.className = "box";

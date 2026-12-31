@@ -8,6 +8,8 @@ export interface LineSet {
   color: Rgba;
   /** Device pixels. */
   width: number;
+  /** A data line: round joints, and it takes part in the depth test. */
+  solid?: boolean;
 }
 
 /** What a renderer needs for one frame. Sizes are in device pixels. */
@@ -24,6 +26,8 @@ export interface Scene {
   palette: Rgba[];
   pointSize: number;
   dim: number;
+  /** Width of the background-coloured rim of each point, in device pixels. */
+  rim: number;
   rings: { slot: number; color: Rgba }[];
   ringWidth: number;
 }

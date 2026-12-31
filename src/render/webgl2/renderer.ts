@@ -110,7 +110,8 @@ class Buffers {
   private size: WebGLBuffer;
   private meta: WebGLBuffer;
   private lineVao: WebGLVertexArrayObject;
-  private line: WebGLBuffer;
+  /** One buffer per line array, so unchanged geometry is uploaded once. */
+  private lineBuffers = new Map<Float32Array, WebGLBuffer>();
   private capacity = 0;
   private gpu: Gpu;
 
@@ -122,7 +123,6 @@ class Buffers {
     this.position = gl.createBuffer();
     this.size = gl.createBuffer();
     this.meta = gl.createBuffer();
-    this.line = gl.createBuffer();
   }
 
   private quad(vao: WebGLVertexArrayObject): void {
@@ -192,18 +192,34 @@ class Buffers {
     gl.uniformMatrix4fv(lines.u("matrix"), false, scene.matrix);
     gl.uniform2f(lines.u("viewport"), width, height);
     this.quad(this.lineVao);
-    gl.depthMask(false);
+    const used = new Set<Float32Array>();
     for (const set of scene.lines) {
       if (set.width <= 0 || !set.data.length) continue;
-      gl.bindBuffer(gl.ARRAY_BUFFER, this.line);
-      gl.bufferData(gl.ARRAY_BUFFER, set.data, gl.STREAM_DRAW);
+      used.add(set.data);
+      let buffer = this.lineBuffers.get(set.data);
+      if (!buffer) {
+        this.lineBuffers.set(set.data, (buffer = gl.createBuffer()));
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, set.data, gl.STATIC_DRAW);
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
       this.instance(1);
       gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 0);
       this.instance(2);
       gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 24, 12);
       gl.uniform1f(lines.u("width"), set.width);
+      gl.uniform1f(lines.u("cap"), set.solid ? 1 : 0);
       gl.uniform4f(lines.u("color"), ...toLinear(set.color));
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, set.data.length / 6);
+      for (let pass = 0; pass < (set.solid ? 2 : 1); pass++) {
+        gl.uniform1i(lines.u("pass"), pass);
+        gl.depthMask(!!set.solid && pass === 0);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, set.data.length / 6);
+      }
+    }
+    for (const [data, buffer] of this.lineBuffers) {
+      if (used.has(data)) continue;
+      gl.deleteBuffer(buffer);
+      this.lineBuffers.delete(data);
     }
 
     const points = this.gpu.points;
@@ -218,6 +234,8 @@ class Buffers {
     gl.uniform1f(points.u("dim"), scene.dim);
     gl.uniform1f(points.u("ringWidth"), scene.ringWidth);
     gl.uniform1i(points.u("ring"), 0);
+    gl.uniform1f(points.u("rim"), scene.rim);
+    gl.uniform3f(points.u("rimColor"), linear(bg[0]), linear(bg[1]), linear(bg[2]));
     if (scene.points.used) {
       for (let pass = 0; pass < 2; pass++) {
         gl.uniform1i(points.u("pass"), pass);
@@ -253,7 +271,7 @@ class Buffers {
 
   destroy(): void {
     const gl = this.gpu.gl;
-    for (const buffer of [this.position, this.size, this.meta, this.line]) gl.deleteBuffer(buffer);
+    for (const buffer of [this.position, this.size, this.meta, ...this.lineBuffers.values()]) gl.deleteBuffer(buffer);
     gl.deleteVertexArray(this.vao);
     gl.deleteVertexArray(this.lineVao);
   }

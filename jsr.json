@@ -5,7 +5,10 @@
   "license": "Apache-2.0",
   "exports": {
     ".": "./src/index.ts",
+    "./bubble3D": "./src/plots/bubble3D.ts",
+    "./line3D": "./src/plots/line3D.ts",
     "./scatter3D": "./src/plots/scatter3D.ts",
+    "./live": "./src/live/index.ts",
     "./styles": "./src/styles.ts"
   },
   "publish": {

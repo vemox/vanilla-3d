@@ -30,7 +30,7 @@ export type ColorName =
   | "background" | "foreground" | "muted-color" | `series-${Series}` | "axis-color" | "grid-color"
   | "hover-color" | "selection-color" | "tooltip-background" | "tooltip-color" | "tooltip-border-color" | "border-color";
 export type NumberName =
-  | "font-size" | "font-weight" | "axis-width" | "grid-width" | "point-size" | "selection-ring-width" | "dim-opacity"
+  | "font-size" | "font-weight" | "axis-width" | "grid-width" | "point-size" | "line-width" | "bubble-max-size" | "bubble-outline-width" | "selection-ring-width" | "dim-opacity"
   | "tooltip-radius" | "tooltip-padding" | "tooltip-max-width" | "tooltip-z-index" | "border-radius" | "plot-height"
   | "camera-azimuth" | "camera-elevation" | "camera-fov";
 export type VarName = ColorName | NumberName | "font-family";
@@ -59,6 +59,9 @@ export const VARS: Record<VarName, VarSpec> = {
   "grid-color": color("#ffffff09", "#00000030", "#ffffff80", "Grid lines", "grid-color"),
   "grid-width": num("length", 1, 0, 8, "Width of grid lines", "grid-width"),
   "point-size": num("length", 6, 1, 64, "Point diameter"),
+  "line-width": num("length", 2, 0, 32, "Width of data lines", "line-width"),
+  "bubble-max-size": num("length", 36, 2, 200, "Diameter of the largest bubble"),
+  "bubble-outline-width": num("length", 1, 0, 8, "Gap in the background colour around a bubble"),
   "hover-color": color("#ffffff", "#101114", "#ffffff", "Ring around the hovered point"),
   "selection-color": color("#ffe27a", "#9a6b00", "#ffff00", "Ring around selected points"),
   "selection-ring-width": num("length", 2, 1, 8, "Width of hover and selection rings"),

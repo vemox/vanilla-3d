@@ -14,9 +14,21 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./bubble3D": {
+      "types": "./dist/plots/bubble3D.d.ts",
+      "default": "./dist/plots/bubble3D.js"
+    },
+    "./line3D": {
+      "types": "./dist/plots/line3D.d.ts",
+      "default": "./dist/plots/line3D.js"
+    },
     "./scatter3D": {
       "types": "./dist/plots/scatter3D.d.ts",
       "default": "./dist/plots/scatter3D.js"
+    },
+    "./live": {
+      "types": "./dist/live/index.d.ts",
+      "default": "./dist/live/index.js"
     },
     "./styles": {
       "types": "./dist/styles.d.ts",

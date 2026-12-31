@@ -7,6 +7,7 @@ export interface PointColumns {
   z: ArrayLike<number>;
   series?: ArrayLike<number | string>;
   size?: ArrayLike<number>;
+  value?: ArrayLike<number>;
   id?: ArrayLike<string | number>;
 }
 
@@ -30,7 +31,7 @@ export function eachRow(input: unknown, use: (row: PointRow) => void): number {
   else if (typeof input === "object" && input !== null && typeof (input as PointColumns).x === "object") {
     const c = input as PointColumns;
     const n = c.x.length;
-    for (const key of ["y", "z", "series", "size", "id"] as const) {
+    for (const key of ["y", "z", "series", "size", "value", "id"] as const) {
       const column = c[key];
       if ((column === undefined && (key === "y" || key === "z")) || (column !== undefined && column.length !== n))
         throw new V3DError("length-mismatch", `column "${key}" must have ${n} values, as "x" has`);
@@ -40,6 +41,7 @@ export function eachRow(input: unknown, use: (row: PointRow) => void): number {
       if (c.series) row.series = c.series[i]!;
       if (c.size) row.size = c.size[i]!;
       if (c.id) row.id = c.id[i]!;
+      if (c.value) row.value = c.value[i]!;
       one(row);
     }
   } else one(input);
