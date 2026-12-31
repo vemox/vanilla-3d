@@ -105,7 +105,7 @@ export const content = {
     version, date, intro: [], groups: [],
     parts: parts.map((part) => ({ ...part, intro: part.intro ? rich(part.intro) : [], groups: part.groups.map((group) => ({ title: group.title, items: group.items.map(rich) })) })),
   })),
-  claim: "3D plots on canvas in plain TypeScript. Version 0.0.1, an early release.",
+  claim: "3D plots on canvas in plain TypeScript. Version 0.1.0, an early release.",
   install: `npm install ${PACKAGE}`,
   benchTitle: "Drag to turn it",
   bench,
