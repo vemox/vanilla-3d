@@ -1,0 +1,35 @@
+import type { Mat4, Vec3 } from "../core/math.ts";
+import type { PointStore } from "../core/store.ts";
+import type { Rgba } from "../core/theme.ts";
+
+/** Line segments in world space: six floats per segment. */
+export interface LineSet {
+  data: Float32Array;
+  color: Rgba;
+  /** Device pixels. */
+  width: number;
+}
+
+/** What a renderer needs for one frame. Sizes are in device pixels. */
+export interface Scene {
+  width: number;
+  height: number;
+  matrix: Mat4;
+  background: Rgba;
+  lines: LineSet[];
+  points: PointStore;
+  /** world = (position - center) * scale */
+  center: Vec3;
+  scale: Vec3;
+  palette: Rgba[];
+  pointSize: number;
+  dim: number;
+  rings: { slot: number; color: Rgba }[];
+  ringWidth: number;
+}
+
+export interface Renderer {
+  readonly kind: "webgl2-shared" | "webgl2-own" | "canvas2d";
+  render(scene: Scene): void;
+  destroy(): void;
+}

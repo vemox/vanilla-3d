@@ -1,0 +1,19 @@
+{
+  "$schema": "https://jsr.io/schema/config-file.v1.json",
+  "name": "@vemox/vanilla-3d",
+  "version": "0.0.1",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": "./src/index.ts",
+    "./scatter3D": "./src/plots/scatter3D.ts",
+    "./styles": "./src/styles.ts"
+  },
+  "publish": {
+    "include": [
+      "src/**/*.ts",
+      "README.md",
+      "LICENSE",
+      "jsr.json"
+    ]
+  }
+}
