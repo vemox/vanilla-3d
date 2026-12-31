@@ -1,0 +1,36 @@
+import meta from "./meta.js";
+import { guides } from "./guides.js";
+import { items, content } from "./content.js";
+
+const REPO = "https://github.com/vemox/vanilla-3d";
+const guideLinks = guides.map((guide) => ({ label: guide.title, href: `#/guides/${guide.id}` }));
+const groups = [...new Set(items.map((item) => item.group))].map((group) => ({ group, items: items.filter((item) => item.group === group).map((item) => ({ label: item.title, href: item.href })) }));
+const search = [
+  ...items.map((item) => ({ title: item.title, group: item.group, href: item.href, keywords: item.keywords, note: item.summary, item })),
+  ...guides.map((guide) => ({ title: guide.title, group: "Guide", href: `#/guides/${guide.id}`, note: guide.lead })),
+  { title: "Changelog", group: "Page", href: "#/changelog", note: "What changed in every version." },
+];
+
+export default {
+  product: "3D",
+  noun: "plot",
+  mark: "./logo.svg",
+  lead: "Rows in. A scene out. Every colour is a CSS variable.",
+  version: meta.version,
+  repo: REPO,
+  sibling: { label: "Vanilla Charts", href: "../vanilla-charts/" },
+  nav: [
+    { id: "items", label: "Plots", href: "#/plots/scatter3D" },
+    { id: "docs", label: "Docs", href: "#/guides/start" },
+    { id: "changelog", label: "Changelog", href: "#/changelog" },
+  ],
+  sidebar: [{ group: "Guides", items: guideLinks }, ...groups],
+  search,
+  suggested: search.slice(0, 6),
+  preview: (entry, host) => (entry.item ? content.mount(entry.item, host, { compact: true }) : null),
+  footer: [
+    { title: "Vanilla 3D", links: [{ label: "Plots", href: "#/plots/scatter3D" }, { label: "Changelog", href: "#/changelog" }] },
+    { title: "Guides", links: guideLinks },
+    { title: "Source", links: [{ label: "GitHub", href: REPO }, { label: "Apache 2.0 licence", href: `${REPO}/blob/main/LICENSE` }] },
+  ],
+};

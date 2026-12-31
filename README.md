@@ -32,3 +32,14 @@ npm run bench       # shared against own contexts, takes several minutes without
 For the demo, run `bpx serve` here after a build and open `/demos/scatter3D.html`, or the page named after another plot.
 
 Goldens are only valid on the machine and browser that wrote them. On a new machine run `npm run visual -- --update` once and look at the images.
+
+## Documentation site
+
+```sh
+npm run site:build   # builds the library, then site/dist
+npm run site:serve   # http://127.0.0.1:4173
+npm run site:check
+```
+
+`.github/workflows/pages.yml` publishes the site on every push to `main`. `release.yml` publishes to npm and JSR on a version
+tag. Release notes live in [changelog/](changelog/README.md).

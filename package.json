@@ -57,6 +57,9 @@
     "visual": "node scripts/visual.mjs",
     "check": "node scripts/check.mjs",
     "bench": "node scripts/bench.mjs",
+    "site:build": "npm run build && node site/build.mjs",
+    "site:check": "node --test \"site/boundary/*.test.mjs\" site/docs-kit/verify/docs-kit.test.mjs",
+    "site:serve": "node site/serve.mjs",
     "prepack": "npm run build"
   },
   "devDependencies": {
