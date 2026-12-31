@@ -4,6 +4,12 @@
   "description": "Zero-dependency 3D plots on canvas for TypeScript and JavaScript.",
   "license": "Apache-2.0",
   "author": "vemox",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vemox/vanilla-3d.git"
+  },
+  "bugs": "https://github.com/vemox/vanilla-3d/issues",
+  "homepage": "https://vemox.github.io/vanilla-3d/",
   "type": "module",
   "sideEffects": [
     "**/*.css"
