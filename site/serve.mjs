@@ -7,9 +7,11 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("dist", import.meta.url));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
 createServer((request, response) => {
-  const path = normalize(decodeURIComponent(request.url.split("?")[0]));
+  const asked = decodeURIComponent(request.url.split("?")[0]);
+  // Compare before normalizing: on Windows "/" becomes "\\".
+  const path = normalize(asked === "/" ? "/index.html" : asked);
   try {
-    const body = readFileSync(join(root, path === "/" ? "index.html" : path));
+    const body = readFileSync(join(root, path));
     response.writeHead(200, { "content-type": TYPES[extname(path)] ?? "text/html" }).end(body);
   } catch {
     response.writeHead(404).end();
