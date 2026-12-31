@@ -1,0 +1,51 @@
+/* Internals are --_v3d-*; public --v3d-* variables are left unset so that they inherit. */
+.v3d-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--_v3d-background);
+  color: var(--_v3d-foreground);
+  border: 1px solid var(--_v3d-border);
+  border-radius: var(--_v3d-radius);
+  font-family: var(--_v3d-font);
+  font-size: var(--_v3d-font-size);
+  font-weight: var(--_v3d-font-weight);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+/* Set when the container gives no height of its own. */
+.v3d-card--auto { height: var(--_v3d-height); }
+.v3d-stage { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; cursor: grab; user-select: none; }
+.v3d-stage:active { cursor: grabbing; }
+.v3d-stage:focus-visible { outline: 2px solid var(--_v3d-foreground); outline-offset: -2px; }
+.v3d-canvas { position: absolute; left: 0; top: 0; display: block; }
+.v3d-labels { position: absolute; inset: 0; pointer-events: none; }
+.v3d-label { position: absolute; left: 0; top: 0; white-space: pre; color: var(--_v3d-muted); }
+.v3d-label[hidden], .v3d-tooltip[hidden] { display: none; }
+.v3d-tooltip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: var(--_v3d-tooltip-z);
+  max-width: var(--_v3d-tooltip-max-width);
+  padding: var(--_v3d-tooltip-padding);
+  background: var(--_v3d-tooltip-background);
+  color: var(--_v3d-tooltip-color);
+  border: 1px solid var(--_v3d-tooltip-border);
+  border-radius: var(--_v3d-tooltip-radius);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.v3d-data { flex: 0 0 auto; border-top: 1px solid var(--_v3d-border); padding: 4px 8px; max-height: 60%; overflow: auto; }
+.v3d-data summary { cursor: pointer; }
+.v3d-data table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.v3d-data th, .v3d-data td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--_v3d-border); }
+.v3d-data-nav { display: flex; gap: 8px; align-items: center; justify-content: flex-end; padding: 8px 0; }
+.v3d-data-nav button { font: inherit; color: inherit; background: transparent; border: 1px solid var(--_v3d-border); border-radius: 4px; padding: 4px 8px; }
+.v3d-data-nav button:disabled { opacity: 0.5; }
+.v3d-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -1,0 +1,6 @@
+:root { color-scheme: light dark; }
+html, body { margin: 0; height: 100%; }
+body { display: flex; flex-direction: column; gap: 8px; padding: 12px; box-sizing: border-box; font: 13px/1.4 system-ui, sans-serif; color-scheme: light dark; }
+header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+h1 { font-size: 16px; margin: 0; }
+main { flex: 1; min-height: 0; }

@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../dist/style.css">
+<style>body { margin: 0; } .box { width: 400px; height: 300px; }</style>
+<div id="host"></div>
+<script type="module">
+import { scatter3D } from "../dist/plots/scatter3D.js";
+window.scatter3D = scatter3D;
+window.mountAs = async (name, options) => {
+  const box = document.createElement("div");
+  box.className = "box";
+  document.querySelector("#host").append(box);
+  return { box, plot: (await import(`../dist/plots/${name}.js`))[name](box, options) };
+};
+window.mount = (options) => {
+  const box = document.createElement("div");
+  box.className = "box";
+  document.querySelector("#host").append(box);
+  return { box, plot: scatter3D(box, options) };
+};
+window.frames = (n = 3) => new Promise((done) => { const f = () => (n-- ? requestAnimationFrame(f) : done()); f(); });
+window.ready = true;
+</script>

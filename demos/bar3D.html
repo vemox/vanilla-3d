@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bar3D</title>
+<link rel="stylesheet" href="../dist/style.css">
+<link rel="stylesheet" href="demo.css">
+<script type="importmap">{ "imports": { "@vemox/vanilla-3d/bar3D": "../dist/plots/bar3D.js" } }</script>
+</head>
+<body>
+<header>
+  <h1>bar3D</h1>
+  <button type="button" id="live">Start live data</button>
+  <label>Mode <select id="mode"><option>grouped</option><option>stacked</option><option>percent</option></select></label>
+  <label>Bar width <input id="v-bar-ratio" type="range" min="0.2" max="1" step="0.05" value="0.7"></label>
+  <label>Ambient light <input id="v-ambient" type="range" min="0" max="1" step="0.05" value="0.55"></label>
+  <output id="stats"></output>
+</header>
+<main id="plot"></main>
+<script type="module">
+import { bar3D } from "@vemox/vanilla-3d/bar3D";
+
+// Seeded (linear congruential), so that screenshots repeat.
+let seed = 11;
+const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+const data = [];
+for (const x of ["Mon", "Tue", "Wed", "Thu", "Fri"])
+  for (const z of ["North", "East", "South"])
+    for (const series of ["web", "store"]) data.push({ x, z, series, value: Math.round(10 + random() * 80) });
+const plot = bar3D(document.querySelector("#plot"), { data });
+
+let timer = 0;
+const live = document.querySelector("#live");
+live.onclick = () => {
+  if (timer) { clearInterval(timer); timer = 0; live.textContent = "Start live data"; return; }
+  live.textContent = "Stop live data";
+  timer = setInterval(() => {
+    const row = data[Math.floor(random() * data.length)];
+    row.value = Math.round(10 + random() * 80);
+    plot.appendData(row);
+  }, 120);
+};
+document.querySelector("#mode").onchange = (e) => plot.update({ mode: e.target.value });
+for (const name of ["bar-ratio", "ambient"])
+  document.querySelector(`#v-${name}`).oninput = (e) => {
+    document.querySelector("#plot").style.setProperty(`--v3d-${name}`, e.target.value);
+    plot.restyle();
+  };
+plot.on("datacommit", ({ total }) => (document.querySelector("#stats").textContent = `${total} bars`));
+document.querySelector("#stats").textContent = `${data.length} bars`;
+if (location.hash === "#stacked") {
+  document.querySelector("#mode").value = "stacked";
+  plot.update({ mode: "stacked" });
+}
+window.plot = plot;
+window.ready = true;
+</script>
+</body>
+</html>

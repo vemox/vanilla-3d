@@ -1,0 +1,18 @@
+/* The plots wear the colours of the page. */
+:root {
+  --v3d-background: var(--dk-surface-elevated);
+  --v3d-foreground: var(--dk-foreground);
+  --v3d-muted-color: var(--dk-text-muted);
+  --v3d-series-1: var(--dk-primary);
+  --v3d-border-color: var(--dk-border);
+  --v3d-tooltip-background: var(--dk-surface-elevated);
+  --v3d-tooltip-color: var(--dk-foreground);
+}
+.v3d-box { width: 100%; min-width: 0; }
+.v3d-hero { width: 100%; max-width: 64rem; min-width: 0; }
+.v3d-hero__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--dk-4); margin-top: var(--dk-3); color: var(--dk-text-muted); }
+.v3d-hero__bar p { margin: 0; font-variant-numeric: tabular-nums; }
+.dk-hero__feature { width: 100%; }
+.dk-hero__feature > .v3d-hero { margin-inline: auto; }
+.dk-stage__host > .v3d-box, .dk-example__stage > .v3d-box { flex: 1 1 100%; }
+.dk-gallery__stage > .v3d-box, .dk-palette__stage > .v3d-box { pointer-events: none; }

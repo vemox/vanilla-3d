@@ -1,0 +1,69 @@
+{
+  "name": "@vemox/vanilla-3d",
+  "version": "0.0.1",
+  "description": "Zero-dependency 3D plots on canvas for TypeScript and JavaScript.",
+  "license": "Apache-2.0",
+  "author": "vemox",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./bar3D": {
+      "types": "./dist/plots/bar3D.d.ts",
+      "default": "./dist/plots/bar3D.js"
+    },
+    "./bubble3D": {
+      "types": "./dist/plots/bubble3D.d.ts",
+      "default": "./dist/plots/bubble3D.js"
+    },
+    "./line3D": {
+      "types": "./dist/plots/line3D.d.ts",
+      "default": "./dist/plots/line3D.js"
+    },
+    "./parametricCurve3D": {
+      "types": "./dist/plots/parametricCurve3D.d.ts",
+      "default": "./dist/plots/parametricCurve3D.js"
+    },
+    "./scatter3D": {
+      "types": "./dist/plots/scatter3D.d.ts",
+      "default": "./dist/plots/scatter3D.js"
+    },
+    "./live": {
+      "types": "./dist/live/index.d.ts",
+      "default": "./dist/live/index.js"
+    },
+    "./styles": {
+      "types": "./dist/styles.d.ts",
+      "default": "./dist/styles.js"
+    },
+    "./style.css": {
+      "types": "./dist/style.css.d.ts",
+      "default": "./dist/style.css"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node scripts/audit.mjs && node scripts/size.mjs && node --test \"test/*.test.ts\"",
+    "visual": "node scripts/visual.mjs",
+    "check": "node scripts/check.mjs",
+    "bench": "node scripts/bench.mjs",
+    "site:build": "npm run build && node site/build.mjs",
+    "site:check": "node --test \"site/boundary/*.test.mjs\" site/docs-kit/verify/docs-kit.test.mjs",
+    "site:serve": "node site/serve.mjs",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3"
+  }
+}

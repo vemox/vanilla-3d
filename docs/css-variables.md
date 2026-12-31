@@ -1,0 +1,53 @@
+# CSS variables
+
+Generated from `src/core/theme.ts`. Order: option in code, `--v3d-*`, `--charts-*`, theme.
+Colour defaults are listed as dark / light / high contrast.
+
+| Variable | Type | Default | Range | Falls back to | Effect |
+|---|---|---|---|---|---|
+| `--v3d-background` | color | `#101114` / `#ffffff` / `#000000` |  | `--charts-background` | Card and canvas fill |
+| `--v3d-foreground` | color | `#e9f2f2` / `#17202a` / `#ffffff` |  | `--charts-foreground` | Text |
+| `--v3d-muted-color` | color | `#8d9aa3` / `#5b6773` / `#e0e0e0` |  | `--charts-muted-color` | Tick and axis labels |
+| `--v3d-font-family` | font | `system-ui, sans-serif` |  | `--charts-font-family` | Font of all text |
+| `--v3d-font-size` | length | `12` | 8 – 32 |  | Base text size |
+| `--v3d-font-weight` | number | `400` | 100 – 900 |  | Base text weight |
+| `--v3d-series-1` | color | `#38d6bd` / `#007f73` / `#00ffd5` |  | `--charts-series-1` | Colour of series 1 |
+| `--v3d-series-2` | color | `#8f9bff` / `#4453c9` / `#9db0ff` |  | `--charts-series-2` | Colour of series 2 |
+| `--v3d-series-3` | color | `#ffb454` / `#a85d00` / `#ffc24d` |  | `--charts-series-3` | Colour of series 3 |
+| `--v3d-series-4` | color | `#ff7a7a` / `#bd2f3d` / `#ff8a8a` |  | `--charts-series-4` | Colour of series 4 |
+| `--v3d-series-5` | color | `#6cc5ff` / `#096cae` / `#7fd4ff` |  | `--charts-series-5` | Colour of series 5 |
+| `--v3d-series-6` | color | `#d58cf0` / `#8a35a8` / `#eaa0ff` |  | `--charts-series-6` | Colour of series 6 |
+| `--v3d-series-7` | color | `#b5d860` / `#557500` / `#d4ff5c` |  | `--charts-series-7` | Colour of series 7 |
+| `--v3d-series-8` | color | `#f28fc0` / `#ae2c70` / `#ff9fd0` |  | `--charts-series-8` | Colour of series 8 |
+| `--v3d-series-9` | color | `#f2dc6b` / `#7c6800` / `#fff066` |  |  | Colour of series 9 |
+| `--v3d-series-10` | color | `#7fd99a` / `#217a3f` / `#8dffad` |  |  | Colour of series 10 |
+| `--v3d-series-11` | color | `#c2a78a` / `#7a5635` / `#e8caa6` |  |  | Colour of series 11 |
+| `--v3d-series-12` | color | `#b7c3cc` / `#566572` / `#ffffff` |  |  | Colour of series 12 |
+| `--v3d-axis-color` | color | `#ffffff2e` / `#00000080` / `#ffffff` |  | `--charts-axis-color` | Edges of the axes box |
+| `--v3d-axis-width` | length | `1` | 0 – 8 | `--charts-axis-width` | Width of the axes box lines |
+| `--v3d-grid-color` | color | `#ffffff09` / `#00000030` / `#ffffff80` |  | `--charts-grid-color` | Grid lines |
+| `--v3d-grid-width` | length | `1` | 0 – 8 | `--charts-grid-width` | Width of grid lines |
+| `--v3d-point-size` | length | `6` | 1 – 64 |  | Point diameter |
+| `--v3d-line-width` | length | `2` | 0 – 32 | `--charts-line-width` | Width of data lines |
+| `--v3d-bubble-max-size` | length | `36` | 2 – 200 |  | Diameter of the largest bubble |
+| `--v3d-bubble-outline-width` | length | `1` | 0 – 8 |  | Gap in the background colour around a bubble |
+| `--v3d-bar-ratio` | number | `0.7` | 0.05 – 1 | `--charts-bar-ratio` | Share of its slot that a bar fills |
+| `--v3d-ambient` | number | `0.55` | 0 – 1 |  | Light on faces turned away from the light; 1 is flat colour |
+| `--v3d-update-duration` | time | `300` | 0 – 5000 | `--charts-update-duration` | Length of data transitions, such as `300ms` |
+| `--v3d-hover-color` | color | `#ffffff` / `#101114` / `#ffffff` |  |  | Ring around the hovered point |
+| `--v3d-selection-color` | color | `#ffe27a` / `#9a6b00` / `#ffff00` |  |  | Ring around selected points |
+| `--v3d-selection-ring-width` | length | `2` | 1 – 8 |  | Width of hover and selection rings |
+| `--v3d-dim-opacity` | number | `0.25` | 0 – 1 | `--charts-dim-opacity` | Opacity of unselected points while some are selected |
+| `--v3d-tooltip-background` | color | `#1b1e23` / `#ffffff` / `#000000` |  |  | Tooltip fill |
+| `--v3d-tooltip-color` | color | `#e9f2f2` / `#17202a` / `#ffffff` |  |  | Tooltip text |
+| `--v3d-tooltip-border-color` | color | `#ffffff2e` / `#00000026` / `#ffffff` |  |  | Tooltip border |
+| `--v3d-tooltip-radius` | length | `6` | 0 – 32 |  | Tooltip corner radius |
+| `--v3d-tooltip-padding` | length | `8` | 0 – 48 |  | Tooltip padding |
+| `--v3d-tooltip-max-width` | length | `240` | 80 – 800 |  | Tooltip width limit |
+| `--v3d-tooltip-z-index` | number | `10` | 0 – 2147483647 |  | Tooltip stacking order |
+| `--v3d-border-color` | color | `#ffffff1f` / `#0000001f` / `#ffffff` |  | `--charts-border-color` | Card border |
+| `--v3d-border-radius` | length | `8` | 0 – 48 |  | Card corner radius |
+| `--v3d-plot-height` | length | `360` | 80 – 4000 |  | Height of a plot whose container has none |
+| `--v3d-camera-azimuth` | number | `35` | -360 – 360 |  | Start azimuth in degrees |
+| `--v3d-camera-elevation` | number | `22` | -89 – 89 |  | Start elevation in degrees |
+| `--v3d-camera-fov` | number | `35` | 10 – 90 |  | Vertical field of view in degrees |

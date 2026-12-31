@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>parametricCurve3D</title>
+<link rel="stylesheet" href="../dist/style.css">
+<link rel="stylesheet" href="demo.css">
+<script type="importmap">{ "imports": { "@vemox/vanilla-3d/parametricCurve3D": "../dist/plots/parametricCurve3D.js" } }</script>
+</head>
+<body>
+<header>
+  <h1>parametricCurve3D</h1>
+  <button type="button" id="live">Start live data</button>
+  <label>Filter <select id="filter"><option value="">All series</option><option>alpha</option><option>beta</option></select></label>
+  <label>Line width <input id="v-line-width" type="range" min="1" max="8" value="2"></label>
+  <label>Series 1 <input id="v-series-1" type="color"></label>
+  <label>Background <input id="v-background" type="color"></label>
+  <output id="stats"></output>
+</header>
+<main id="plot"></main>
+<script type="module">
+import { parametricCurve3D } from "@vemox/vanilla-3d/parametricCurve3D";
+
+const curve = (id, series, phase) => ({
+  id, series, from: 0, to: 4 * Math.PI, samples: 240,
+  fn: (t) => [(2 + Math.cos(3 * t + phase)) * Math.cos(t + phase), 0.3 * t, (2 + Math.cos(3 * t + phase)) * Math.sin(t + phase)],
+});
+const all = [curve("alpha", "alpha", 0), curve("beta", "beta", 2.2)];
+const plot = parametricCurve3D(document.querySelector("#plot"), { data: all, labels: ["x", "t", "z"] });
+let to = 4 * Math.PI;
+
+let timer = 0;
+const live = document.querySelector("#live");
+live.onclick = () => {
+  if (timer) { clearInterval(timer); timer = 0; live.textContent = "Start live data"; return; }
+  live.textContent = "Stop live data";
+  timer = setInterval(() => {
+    to += 0.08;
+    for (const c of all) plot.appendData({ id: c.id, to });
+  }, 100);
+};
+document.querySelector("#filter").onchange = (e) =>
+  plot.setData(all.filter((c) => !e.target.value || c.id === e.target.value).map((c) => ({ ...c, to, samples: Math.round(240 * to / (4 * Math.PI)) })));
+for (const name of ["line-width", "series-1", "background"]) {
+  if (name !== "line-width") {
+    // Start the picker at the colour the theme resolved to.
+    const probe = document.createElement("canvas").getContext("2d");
+    const card = document.querySelector(".v3d-card");
+    probe.fillStyle = getComputedStyle(card).getPropertyValue(name === "background" ? "--_v3d-background" : "--none") ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "#38d6bd" : "#007f73");
+    document.querySelector(`#v-${name}`).value = probe.fillStyle;
+  }
+  document.querySelector(`#v-${name}`).oninput = (e) => {
+    document.querySelector("#plot").style.setProperty(`--v3d-${name}`, name === "line-width" ? `${e.target.value}px` : e.target.value);
+    plot.restyle();
+  };
+}
+plot.on("datacommit", ({ total }) => (document.querySelector("#stats").textContent = `${total} samples`));
+document.querySelector("#stats").textContent = "480 samples";
+window.plot = plot;
+window.ready = true;
+</script>
+</body>
+</html>
