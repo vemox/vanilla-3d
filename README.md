@@ -1,6 +1,6 @@
 # @vemox/vanilla-3d
 
-Zero-dependency 3D plots on canvas. **Early development, not published.** Five plots exist, all partial: `scatter3D`, `bubble3D`, `line3D`, `parametricCurve3D`, `bar3D`.
+Zero-dependency 3D plots on canvas. **Early development** Five plots exist, all partial: `scatter3D`, `bubble3D`, `line3D`, `parametricCurve3D`, `bar3D`.
 
 ```ts
 // tree-shaken
