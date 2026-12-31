@@ -2,6 +2,7 @@ node_modules/
 dist/
 *.tgz
 test/out/
+test/golden/
 site/dist/
 
 Makefile

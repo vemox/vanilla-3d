@@ -1,7 +1,11 @@
-/** The five plots: sample data, live creation and theming. */
+/** The plots: sample data, live creation and theming. */
+import * as library from "../lib/index.js";
 import { bar3D, bubble3D, line3D, parametricCurve3D, scatter3D } from "../lib/index.js";
 import { prng } from "../lib/core/prng.js";
 import { onTheme, theme } from "../docs-kit/theme.js";
+import { CATALOG } from "./catalog.js";
+import { dashboard, tour } from "./compose.js";
+import { SAMPLES } from "./samples.js";
 
 export function points(count = 600, seed = 7) {
   const random = prng(seed);
@@ -22,6 +26,9 @@ export const PLOTS = {
   line3D: { make: line3D, data: paths },
   parametricCurve3D: { make: parametricCurve3D, data: () => helix() },
   bar3D: { make: bar3D, data: bars },
+  ...Object.fromEntries(Object.keys(CATALOG).map((id) => [id, { make: library[id], data: () => SAMPLES[id] }])),
+  dashboard3D: { make: dashboard, data: () => undefined },
+  storyTour3D: { make: tour, data: () => undefined },
 };
 
 const live = new Set();

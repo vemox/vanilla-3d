@@ -49,3 +49,24 @@
 .v3d-data-nav button { font: inherit; color: inherit; background: transparent; border: 1px solid var(--_v3d-border); border-radius: 4px; padding: 4px 8px; }
 .v3d-data-nav button:disabled { opacity: 0.5; }
 .v3d-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.v3d-colorbar { position: absolute; top: 12px; right: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; color: var(--_v3d-muted); pointer-events: none; }
+.v3d-colorbar i { width: 12px; height: 96px; border-radius: 2px; }
+.v3d-colorbar[hidden], .v3d-marker[hidden] { display: none; }
+.v3d-marker { position: absolute; left: 0; top: 0; width: 10px; height: 10px; margin: -7px 0 0 -7px; border: 2px solid; border-radius: 50%; pointer-events: none; }
+.v3d-texts { position: absolute; inset: 0; pointer-events: none; }
+.v3d-text { position: absolute; left: 0; top: 0; box-sizing: border-box; padding: 1px 4px; white-space: pre; color: var(--_v3d-foreground); background: var(--_v3d-background); border: 1px solid var(--_v3d-border); border-radius: 4px; }
+.v3d-text[data-state="hovered"] { border-color: var(--_v3d-hover); }
+.v3d-text[data-state="selected"] { border-color: var(--_v3d-selection); }
+.v3d-text[hidden] { display: none; }
+.v3d-dashboard { display: grid; grid-template-columns: repeat(var(--v3d-dashboard-columns, 2), minmax(0, 1fr)); gap: 8px; width: 100%; height: 100%; }
+.v3d-dashboard__panel { display: flex; flex-direction: column; min-width: 0; min-height: 240px; border: 1px solid CanvasText; border-radius: 4px; }
+.v3d-dashboard__title { margin: 0; padding: 4px 8px; font: inherit; font-weight: 600; border-bottom: 1px solid CanvasText; }
+.v3d-dashboard__body { flex: 1; min-height: 0; }
+.v3d-tour { display: flex; flex-direction: column; gap: 8px; padding: 8px; border: 1px solid CanvasText; border-radius: 4px; }
+.v3d-tour__text { margin: 0; }
+.v3d-tour__controls { display: flex; align-items: center; gap: 8px; }
+.v3d-tour__button { font: inherit; color: inherit; background: transparent; border: 1px solid CanvasText; border-radius: 4px; padding: 4px 12px; cursor: pointer; }
+.v3d-tour__button:hover { color: Highlight; border-color: Highlight; }
+.v3d-tour__button:disabled { opacity: 0.5; cursor: default; }
+.v3d-tour__count { margin-left: auto; }
+@media (max-width: 640px) { .v3d-dashboard { grid-template-columns: minmax(0, 1fr); } .v3d-dashboard__panel { grid-column: auto !important; } }

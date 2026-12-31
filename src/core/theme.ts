@@ -28,7 +28,7 @@ const series = (n: number, dark: string, light: string, high: string): VarSpec =
 type Series = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 export type ColorName =
   | "background" | "foreground" | "muted-color" | `series-${Series}` | "axis-color" | "grid-color"
-  | "hover-color" | "selection-color" | "tooltip-background" | "tooltip-color" | "tooltip-border-color" | "border-color";
+  | "hover-color" | "selection-color" | "tooltip-background" | "tooltip-color" | "tooltip-border-color" | "border-color" | "colormap-low" | "colormap-mid" | "colormap-high" | "wireframe-color";
 export type NumberName =
   | "font-size" | "font-weight" | "axis-width" | "grid-width" | "point-size" | "bar-ratio" | "ambient" | "update-duration" | "line-width" | "bubble-max-size" | "bubble-outline-width" | "selection-ring-width" | "dim-opacity"
   | "tooltip-radius" | "tooltip-padding" | "tooltip-max-width" | "tooltip-z-index" | "border-radius" | "plot-height"
@@ -65,6 +65,10 @@ export const VARS: Record<VarName, VarSpec> = {
   "bar-ratio": num("number", 0.7, 0.05, 1, "Share of its slot that a bar fills", "bar-ratio"),
   ambient: num("number", 0.55, 0, 1, "Light on faces turned away from the light; 1 is flat colour"),
   "update-duration": num("time", 300, 0, 5000, "Length of data transitions, such as `300ms`", "update-duration"),
+  "colormap-low": color("#440154", "#440154", "#440154", "Colour of the lowest value (the default stops are viridis-like and colour-blind safe)", "heat-low"),
+  "colormap-mid": color("#21918c", "#21918c", "#21918c", "Colour of the middle value", "heat-mid"),
+  "colormap-high": color("#fde725", "#fde725", "#fde725", "Colour of the highest value", "heat-high"),
+  "wireframe-color": color("#38d6bd", "#007f73", "#00ffd5", "Grid lines of wireframes and of surfaces with a wireframe"),
   "hover-color": color("#ffffff", "#101114", "#ffffff", "Ring around the hovered point"),
   "selection-color": color("#ffe27a", "#9a6b00", "#ffff00", "Ring around selected points"),
   "selection-ring-width": num("length", 2, 1, 8, "Width of hover and selection rings"),

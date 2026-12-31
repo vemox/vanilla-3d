@@ -1,6 +1,6 @@
 {
   "name": "@vemox/vanilla-3d",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zero-dependency 3D plots on canvas for TypeScript and JavaScript.",
   "license": "Apache-2.0",
   "author": "vemox",
@@ -20,29 +20,729 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./adjacencyCube3D": {
+      "types": "./dist/plots/adjacencyCube3D.d.ts",
+      "default": "./dist/plots/adjacencyCube3D.js"
+    },
+    "./arcDiagram3D": {
+      "types": "./dist/plots/arcDiagram3D.d.ts",
+      "default": "./dist/plots/arcDiagram3D.js"
+    },
+    "./area3D": {
+      "types": "./dist/plots/area3D.d.ts",
+      "default": "./dist/plots/area3D.js"
+    },
+    "./arrows3D": {
+      "types": "./dist/plots/arrows3D.d.ts",
+      "default": "./dist/plots/arrows3D.js"
+    },
+    "./attention3D": {
+      "types": "./dist/plots/attention3D.d.ts",
+      "default": "./dist/plots/attention3D.js"
+    },
+    "./attractor3D": {
+      "types": "./dist/plots/attractor3D.d.ts",
+      "default": "./dist/plots/attractor3D.js"
+    },
     "./bar3D": {
       "types": "./dist/plots/bar3D.d.ts",
       "default": "./dist/plots/bar3D.js"
+    },
+    "./barbs3D": {
+      "types": "./dist/plots/barbs3D.d.ts",
+      "default": "./dist/plots/barbs3D.js"
+    },
+    "./beeswarm3D": {
+      "types": "./dist/plots/beeswarm3D.d.ts",
+      "default": "./dist/plots/beeswarm3D.js"
+    },
+    "./bipartiteGraph3D": {
+      "types": "./dist/plots/bipartiteGraph3D.d.ts",
+      "default": "./dist/plots/bipartiteGraph3D.js"
+    },
+    "./bivariateNormal3D": {
+      "types": "./dist/plots/bivariateNormal3D.d.ts",
+      "default": "./dist/plots/bivariateNormal3D.js"
+    },
+    "./blochSphere": {
+      "types": "./dist/plots/blochSphere.d.ts",
+      "default": "./dist/plots/blochSphere.js"
+    },
+    "./box3DStats": {
+      "types": "./dist/plots/box3DStats.d.ts",
+      "default": "./dist/plots/box3DStats.js"
+    },
+    "./boxSurface3D": {
+      "types": "./dist/plots/boxSurface3D.d.ts",
+      "default": "./dist/plots/boxSurface3D.js"
     },
     "./bubble3D": {
       "types": "./dist/plots/bubble3D.d.ts",
       "default": "./dist/plots/bubble3D.js"
     },
+    "./buildingExtrusion3D": {
+      "types": "./dist/plots/buildingExtrusion3D.d.ts",
+      "default": "./dist/plots/buildingExtrusion3D.js"
+    },
+    "./candlestick3D": {
+      "types": "./dist/plots/candlestick3D.d.ts",
+      "default": "./dist/plots/candlestick3D.js"
+    },
+    "./cfd3D": {
+      "types": "./dist/plots/cfd3D.d.ts",
+      "default": "./dist/plots/cfd3D.js"
+    },
+    "./chord3D": {
+      "types": "./dist/plots/chord3D.d.ts",
+      "default": "./dist/plots/chord3D.js"
+    },
+    "./circlePacking3D": {
+      "types": "./dist/plots/circlePacking3D.d.ts",
+      "default": "./dist/plots/circlePacking3D.js"
+    },
+    "./codeCity3D": {
+      "types": "./dist/plots/codeCity3D.d.ts",
+      "default": "./dist/plots/codeCity3D.js"
+    },
+    "./codeKnowledgeGraph3D": {
+      "types": "./dist/plots/codeKnowledgeGraph3D.d.ts",
+      "default": "./dist/plots/codeKnowledgeGraph3D.js"
+    },
+    "./comet3D": {
+      "types": "./dist/plots/comet3D.d.ts",
+      "default": "./dist/plots/comet3D.js"
+    },
+    "./complexSurface3D": {
+      "types": "./dist/plots/complexSurface3D.d.ts",
+      "default": "./dist/plots/complexSurface3D.js"
+    },
+    "./cone3D": {
+      "types": "./dist/plots/cone3D.d.ts",
+      "default": "./dist/plots/cone3D.js"
+    },
+    "./coneBar3D": {
+      "types": "./dist/plots/coneBar3D.d.ts",
+      "default": "./dist/plots/coneBar3D.js"
+    },
+    "./coneTree3D": {
+      "types": "./dist/plots/coneTree3D.d.ts",
+      "default": "./dist/plots/coneTree3D.js"
+    },
+    "./confidenceBand3D": {
+      "types": "./dist/plots/confidenceBand3D.d.ts",
+      "default": "./dist/plots/confidenceBand3D.js"
+    },
+    "./confidenceEllipsoid3D": {
+      "types": "./dist/plots/confidenceEllipsoid3D.d.ts",
+      "default": "./dist/plots/confidenceEllipsoid3D.js"
+    },
+    "./connectedScatter3D": {
+      "types": "./dist/plots/connectedScatter3D.d.ts",
+      "default": "./dist/plots/connectedScatter3D.js"
+    },
+    "./contour3D": {
+      "types": "./dist/plots/contour3D.d.ts",
+      "default": "./dist/plots/contour3D.js"
+    },
+    "./contourf3D": {
+      "types": "./dist/plots/contourf3D.d.ts",
+      "default": "./dist/plots/contourf3D.js"
+    },
+    "./contributionSkyline3D": {
+      "types": "./dist/plots/contributionSkyline3D.d.ts",
+      "default": "./dist/plots/contributionSkyline3D.js"
+    },
+    "./convexHull3D": {
+      "types": "./dist/plots/convexHull3D.d.ts",
+      "default": "./dist/plots/convexHull3D.js"
+    },
+    "./copula3D": {
+      "types": "./dist/plots/copula3D.d.ts",
+      "default": "./dist/plots/copula3D.js"
+    },
+    "./cylinderBar3D": {
+      "types": "./dist/plots/cylinderBar3D.d.ts",
+      "default": "./dist/plots/cylinderBar3D.js"
+    },
+    "./cylindrical3D": {
+      "types": "./dist/plots/cylindrical3D.d.ts",
+      "default": "./dist/plots/cylindrical3D.js"
+    },
+    "./dagGraph3D": {
+      "types": "./dist/plots/dagGraph3D.d.ts",
+      "default": "./dist/plots/dagGraph3D.js"
+    },
+    "./dashboard3D": {
+      "types": "./dist/plots/dashboard3D.d.ts",
+      "default": "./dist/plots/dashboard3D.js"
+    },
+    "./decisionBoundary3D": {
+      "types": "./dist/plots/decisionBoundary3D.d.ts",
+      "default": "./dist/plots/decisionBoundary3D.js"
+    },
+    "./dendrogram3D": {
+      "types": "./dist/plots/dendrogram3D.d.ts",
+      "default": "./dist/plots/dendrogram3D.js"
+    },
+    "./densitySurface3D": {
+      "types": "./dist/plots/densitySurface3D.d.ts",
+      "default": "./dist/plots/densitySurface3D.js"
+    },
+    "./dependencyMap3D": {
+      "types": "./dist/plots/dependencyMap3D.d.ts",
+      "default": "./dist/plots/dependencyMap3D.js"
+    },
+    "./dicomVolume3D": {
+      "types": "./dist/plots/dicomVolume3D.d.ts",
+      "default": "./dist/plots/dicomVolume3D.js"
+    },
+    "./donut3D": {
+      "types": "./dist/plots/donut3D.d.ts",
+      "default": "./dist/plots/donut3D.js"
+    },
+    "./dropLines3D": {
+      "types": "./dist/plots/dropLines3D.d.ts",
+      "default": "./dist/plots/dropLines3D.js"
+    },
+    "./edgeBundling3D": {
+      "types": "./dist/plots/edgeBundling3D.d.ts",
+      "default": "./dist/plots/edgeBundling3D.js"
+    },
+    "./embedding3D": {
+      "types": "./dist/plots/embedding3D.d.ts",
+      "default": "./dist/plots/embedding3D.js"
+    },
+    "./embeddingExplorer3D": {
+      "types": "./dist/plots/embeddingExplorer3D.d.ts",
+      "default": "./dist/plots/embeddingExplorer3D.js"
+    },
+    "./errorbar3D": {
+      "types": "./dist/plots/errorbar3D.d.ts",
+      "default": "./dist/plots/errorbar3D.js"
+    },
+    "./evolutionCity3D": {
+      "types": "./dist/plots/evolutionCity3D.d.ts",
+      "default": "./dist/plots/evolutionCity3D.js"
+    },
+    "./extrudedContour3D": {
+      "types": "./dist/plots/extrudedContour3D.d.ts",
+      "default": "./dist/plots/extrudedContour3D.js"
+    },
+    "./femMesh3D": {
+      "types": "./dist/plots/femMesh3D.d.ts",
+      "default": "./dist/plots/femMesh3D.js"
+    },
+    "./fiberTracts3D": {
+      "types": "./dist/plots/fiberTracts3D.d.ts",
+      "default": "./dist/plots/fiberTracts3D.js"
+    },
+    "./fillBetween3D": {
+      "types": "./dist/plots/fillBetween3D.d.ts",
+      "default": "./dist/plots/fillBetween3D.js"
+    },
+    "./flameGraph3D": {
+      "types": "./dist/plots/flameGraph3D.d.ts",
+      "default": "./dist/plots/flameGraph3D.js"
+    },
+    "./flatShapes3D": {
+      "types": "./dist/plots/flatShapes3D.d.ts",
+      "default": "./dist/plots/flatShapes3D.js"
+    },
+    "./flowMap3D": {
+      "types": "./dist/plots/flowMap3D.d.ts",
+      "default": "./dist/plots/flowMap3D.js"
+    },
+    "./forceGraph3D": {
+      "types": "./dist/plots/forceGraph3D.d.ts",
+      "default": "./dist/plots/forceGraph3D.js"
+    },
+    "./funnel3D": {
+      "types": "./dist/plots/funnel3D.d.ts",
+      "default": "./dist/plots/funnel3D.js"
+    },
+    "./gantt3D": {
+      "types": "./dist/plots/gantt3D.d.ts",
+      "default": "./dist/plots/gantt3D.js"
+    },
+    "./gaussianSplat3D": {
+      "types": "./dist/plots/gaussianSplat3D.d.ts",
+      "default": "./dist/plots/gaussianSplat3D.js"
+    },
+    "./geoHeatmap3D": {
+      "types": "./dist/plots/geoHeatmap3D.d.ts",
+      "default": "./dist/plots/geoHeatmap3D.js"
+    },
+    "./globe3D": {
+      "types": "./dist/plots/globe3D.d.ts",
+      "default": "./dist/plots/globe3D.js"
+    },
+    "./glyphScatter3D": {
+      "types": "./dist/plots/glyphScatter3D.d.ts",
+      "default": "./dist/plots/glyphScatter3D.js"
+    },
+    "./gridColumnMap3D": {
+      "types": "./dist/plots/gridColumnMap3D.d.ts",
+      "default": "./dist/plots/gridColumnMap3D.js"
+    },
+    "./hexColumnMap3D": {
+      "types": "./dist/plots/hexColumnMap3D.d.ts",
+      "default": "./dist/plots/hexColumnMap3D.js"
+    },
+    "./hexbin3D": {
+      "types": "./dist/plots/hexbin3D.d.ts",
+      "default": "./dist/plots/hexbin3D.js"
+    },
+    "./hillshade": {
+      "types": "./dist/plots/hillshade.d.ts",
+      "default": "./dist/plots/hillshade.js"
+    },
+    "./histogram3D": {
+      "types": "./dist/plots/histogram3D.d.ts",
+      "default": "./dist/plots/histogram3D.js"
+    },
+    "./hiveGraph3D": {
+      "types": "./dist/plots/hiveGraph3D.d.ts",
+      "default": "./dist/plots/hiveGraph3D.js"
+    },
+    "./hypergraph3D": {
+      "types": "./dist/plots/hypergraph3D.d.ts",
+      "default": "./dist/plots/hypergraph3D.js"
+    },
+    "./icicle3D": {
+      "types": "./dist/plots/icicle3D.d.ts",
+      "default": "./dist/plots/icicle3D.js"
+    },
+    "./imagePlane3D": {
+      "types": "./dist/plots/imagePlane3D.d.ts",
+      "default": "./dist/plots/imagePlane3D.js"
+    },
+    "./implicitSurface3D": {
+      "types": "./dist/plots/implicitSurface3D.d.ts",
+      "default": "./dist/plots/implicitSurface3D.js"
+    },
+    "./intersectingPlanes3D": {
+      "types": "./dist/plots/intersectingPlanes3D.d.ts",
+      "default": "./dist/plots/intersectingPlanes3D.js"
+    },
+    "./isosurface3D": {
+      "types": "./dist/plots/isosurface3D.d.ts",
+      "default": "./dist/plots/isosurface3D.js"
+    },
+    "./kde3D": {
+      "types": "./dist/plots/kde3D.d.ts",
+      "default": "./dist/plots/kde3D.js"
+    },
+    "./knot3D": {
+      "types": "./dist/plots/knot3D.d.ts",
+      "default": "./dist/plots/knot3D.js"
+    },
+    "./layeredGraph3D": {
+      "types": "./dist/plots/layeredGraph3D.d.ts",
+      "default": "./dist/plots/layeredGraph3D.js"
+    },
+    "./legoPlot": {
+      "types": "./dist/plots/legoPlot.d.ts",
+      "default": "./dist/plots/legoPlot.js"
+    },
+    "./lic3D": {
+      "types": "./dist/plots/lic3D.d.ts",
+      "default": "./dist/plots/lic3D.js"
+    },
     "./line3D": {
       "types": "./dist/plots/line3D.d.ts",
       "default": "./dist/plots/line3D.js"
+    },
+    "./lollipop3D": {
+      "types": "./dist/plots/lollipop3D.d.ts",
+      "default": "./dist/plots/lollipop3D.js"
+    },
+    "./lossLandscape3D": {
+      "types": "./dist/plots/lossLandscape3D.d.ts",
+      "default": "./dist/plots/lossLandscape3D.js"
+    },
+    "./marimekko3D": {
+      "types": "./dist/plots/marimekko3D.d.ts",
+      "default": "./dist/plots/marimekko3D.js"
+    },
+    "./maximumIntensity3D": {
+      "types": "./dist/plots/maximumIntensity3D.d.ts",
+      "default": "./dist/plots/maximumIntensity3D.js"
+    },
+    "./mesh3D": {
+      "types": "./dist/plots/mesh3D.d.ts",
+      "default": "./dist/plots/mesh3D.js"
+    },
+    "./meshDiff3D": {
+      "types": "./dist/plots/meshDiff3D.d.ts",
+      "default": "./dist/plots/meshDiff3D.js"
+    },
+    "./moduleDistricts3D": {
+      "types": "./dist/plots/moduleDistricts3D.d.ts",
+      "default": "./dist/plots/moduleDistricts3D.js"
+    },
+    "./molecule3D": {
+      "types": "./dist/plots/molecule3D.d.ts",
+      "default": "./dist/plots/molecule3D.js"
+    },
+    "./multiVolume3D": {
+      "types": "./dist/plots/multiVolume3D.d.ts",
+      "default": "./dist/plots/multiVolume3D.js"
+    },
+    "./multilayerNetwork3D": {
+      "types": "./dist/plots/multilayerNetwork3D.d.ts",
+      "default": "./dist/plots/multilayerNetwork3D.js"
+    },
+    "./neuralNet3D": {
+      "types": "./dist/plots/neuralNet3D.d.ts",
+      "default": "./dist/plots/neuralNet3D.js"
+    },
+    "./octreePointCloud3D": {
+      "types": "./dist/plots/octreePointCloud3D.d.ts",
+      "default": "./dist/plots/octreePointCloud3D.js"
+    },
+    "./ohlc3D": {
+      "types": "./dist/plots/ohlc3D.d.ts",
+      "default": "./dist/plots/ohlc3D.js"
+    },
+    "./orbits3D": {
+      "types": "./dist/plots/orbits3D.d.ts",
+      "default": "./dist/plots/orbits3D.js"
+    },
+    "./orderBookDepth3D": {
+      "types": "./dist/plots/orderBookDepth3D.d.ts",
+      "default": "./dist/plots/orderBookDepth3D.js"
+    },
+    "./packedSphere3D": {
+      "types": "./dist/plots/packedSphere3D.d.ts",
+      "default": "./dist/plots/packedSphere3D.js"
+    },
+    "./parallelCoordinates3D": {
+      "types": "./dist/plots/parallelCoordinates3D.d.ts",
+      "default": "./dist/plots/parallelCoordinates3D.js"
     },
     "./parametricCurve3D": {
       "types": "./dist/plots/parametricCurve3D.d.ts",
       "default": "./dist/plots/parametricCurve3D.js"
     },
+    "./parametricSurface3D": {
+      "types": "./dist/plots/parametricSurface3D.d.ts",
+      "default": "./dist/plots/parametricSurface3D.js"
+    },
+    "./particleFlow3D": {
+      "types": "./dist/plots/particleFlow3D.d.ts",
+      "default": "./dist/plots/particleFlow3D.js"
+    },
+    "./phasePortrait3D": {
+      "types": "./dist/plots/phasePortrait3D.d.ts",
+      "default": "./dist/plots/phasePortrait3D.js"
+    },
+    "./phylogeny3D": {
+      "types": "./dist/plots/phylogeny3D.d.ts",
+      "default": "./dist/plots/phylogeny3D.js"
+    },
+    "./pie3D": {
+      "types": "./dist/plots/pie3D.d.ts",
+      "default": "./dist/plots/pie3D.js"
+    },
+    "./planarBars3D": {
+      "types": "./dist/plots/planarBars3D.d.ts",
+      "default": "./dist/plots/planarBars3D.js"
+    },
+    "./poincareSphere": {
+      "types": "./dist/plots/poincareSphere.d.ts",
+      "default": "./dist/plots/poincareSphere.js"
+    },
+    "./pointCloud3D": {
+      "types": "./dist/plots/pointCloud3D.d.ts",
+      "default": "./dist/plots/pointCloud3D.js"
+    },
+    "./polar3D": {
+      "types": "./dist/plots/polar3D.d.ts",
+      "default": "./dist/plots/polar3D.js"
+    },
+    "./polarStackedBar3D": {
+      "types": "./dist/plots/polarStackedBar3D.d.ts",
+      "default": "./dist/plots/polarStackedBar3D.js"
+    },
+    "./polygons3D": {
+      "types": "./dist/plots/polygons3D.d.ts",
+      "default": "./dist/plots/polygons3D.js"
+    },
+    "./polyhedron3D": {
+      "types": "./dist/plots/polyhedron3D.d.ts",
+      "default": "./dist/plots/polyhedron3D.js"
+    },
+    "./prismMap3D": {
+      "types": "./dist/plots/prismMap3D.d.ts",
+      "default": "./dist/plots/prismMap3D.js"
+    },
+    "./proteinRibbon3D": {
+      "types": "./dist/plots/proteinRibbon3D.d.ts",
+      "default": "./dist/plots/proteinRibbon3D.js"
+    },
+    "./punchCard3D": {
+      "types": "./dist/plots/punchCard3D.d.ts",
+      "default": "./dist/plots/punchCard3D.js"
+    },
+    "./pyramid3D": {
+      "types": "./dist/plots/pyramid3D.d.ts",
+      "default": "./dist/plots/pyramid3D.js"
+    },
+    "./pyramidBar3D": {
+      "types": "./dist/plots/pyramidBar3D.d.ts",
+      "default": "./dist/plots/pyramidBar3D.js"
+    },
+    "./quiver3D": {
+      "types": "./dist/plots/quiver3D.d.ts",
+      "default": "./dist/plots/quiver3D.js"
+    },
+    "./radar3D": {
+      "types": "./dist/plots/radar3D.d.ts",
+      "default": "./dist/plots/radar3D.js"
+    },
+    "./radialSurface3D": {
+      "types": "./dist/plots/radialSurface3D.d.ts",
+      "default": "./dist/plots/radialSurface3D.js"
+    },
+    "./radialTree3D": {
+      "types": "./dist/plots/radialTree3D.d.ts",
+      "default": "./dist/plots/radialTree3D.js"
+    },
+    "./regressionPlane3D": {
+      "types": "./dist/plots/regressionPlane3D.d.ts",
+      "default": "./dist/plots/regressionPlane3D.js"
+    },
+    "./ribbon3D": {
+      "types": "./dist/plots/ribbon3D.d.ts",
+      "default": "./dist/plots/ribbon3D.js"
+    },
+    "./ridgeline3D": {
+      "types": "./dist/plots/ridgeline3D.d.ts",
+      "default": "./dist/plots/ridgeline3D.js"
+    },
+    "./rocSurface3D": {
+      "types": "./dist/plots/rocSurface3D.d.ts",
+      "default": "./dist/plots/rocSurface3D.js"
+    },
+    "./runtimeHeatCity3D": {
+      "types": "./dist/plots/runtimeHeatCity3D.d.ts",
+      "default": "./dist/plots/runtimeHeatCity3D.js"
+    },
+    "./sankey3D": {
+      "types": "./dist/plots/sankey3D.d.ts",
+      "default": "./dist/plots/sankey3D.js"
+    },
+    "./scalarOnMesh3D": {
+      "types": "./dist/plots/scalarOnMesh3D.d.ts",
+      "default": "./dist/plots/scalarOnMesh3D.js"
+    },
     "./scatter3D": {
       "types": "./dist/plots/scatter3D.d.ts",
       "default": "./dist/plots/scatter3D.js"
     },
+    "./sceneGraphViewer": {
+      "types": "./dist/plots/sceneGraphViewer.d.ts",
+      "default": "./dist/plots/sceneGraphViewer.js"
+    },
+    "./seismic3D": {
+      "types": "./dist/plots/seismic3D.d.ts",
+      "default": "./dist/plots/seismic3D.js"
+    },
+    "./slicePlanes3D": {
+      "types": "./dist/plots/slicePlanes3D.d.ts",
+      "default": "./dist/plots/slicePlanes3D.js"
+    },
+    "./sliceStream3D": {
+      "types": "./dist/plots/sliceStream3D.d.ts",
+      "default": "./dist/plots/sliceStream3D.js"
+    },
+    "./smithSphere": {
+      "types": "./dist/plots/smithSphere.d.ts",
+      "default": "./dist/plots/smithSphere.js"
+    },
+    "./spaceTimeCube3D": {
+      "types": "./dist/plots/spaceTimeCube3D.d.ts",
+      "default": "./dist/plots/spaceTimeCube3D.js"
+    },
+    "./spherical3D": {
+      "types": "./dist/plots/spherical3D.d.ts",
+      "default": "./dist/plots/spherical3D.js"
+    },
+    "./spline3D": {
+      "types": "./dist/plots/spline3D.d.ts",
+      "default": "./dist/plots/spline3D.js"
+    },
+    "./splomCube": {
+      "types": "./dist/plots/splomCube.d.ts",
+      "default": "./dist/plots/splomCube.js"
+    },
+    "./starMap3D": {
+      "types": "./dist/plots/starMap3D.d.ts",
+      "default": "./dist/plots/starMap3D.js"
+    },
+    "./stem3D": {
+      "types": "./dist/plots/stem3D.d.ts",
+      "default": "./dist/plots/stem3D.js"
+    },
+    "./step3D": {
+      "types": "./dist/plots/step3D.d.ts",
+      "default": "./dist/plots/step3D.js"
+    },
+    "./storyTour3D": {
+      "types": "./dist/plots/storyTour3D.d.ts",
+      "default": "./dist/plots/storyTour3D.js"
+    },
+    "./streamline3D": {
+      "types": "./dist/plots/streamline3D.d.ts",
+      "default": "./dist/plots/streamline3D.js"
+    },
+    "./streamribbon3D": {
+      "types": "./dist/plots/streamribbon3D.d.ts",
+      "default": "./dist/plots/streamribbon3D.js"
+    },
+    "./streamtube3D": {
+      "types": "./dist/plots/streamtube3D.d.ts",
+      "default": "./dist/plots/streamtube3D.js"
+    },
+    "./subsurface3D": {
+      "types": "./dist/plots/subsurface3D.d.ts",
+      "default": "./dist/plots/subsurface3D.js"
+    },
+    "./sunburst3D": {
+      "types": "./dist/plots/sunburst3D.d.ts",
+      "default": "./dist/plots/sunburst3D.js"
+    },
+    "./sunburstNetwork3D": {
+      "types": "./dist/plots/sunburstNetwork3D.d.ts",
+      "default": "./dist/plots/sunburstNetwork3D.js"
+    },
+    "./surface3D": {
+      "types": "./dist/plots/surface3D.d.ts",
+      "default": "./dist/plots/surface3D.js"
+    },
+    "./temporalGraph3D": {
+      "types": "./dist/plots/temporalGraph3D.d.ts",
+      "default": "./dist/plots/temporalGraph3D.js"
+    },
+    "./tensorEllipsoid3D": {
+      "types": "./dist/plots/tensorEllipsoid3D.d.ts",
+      "default": "./dist/plots/tensorEllipsoid3D.js"
+    },
+    "./ternaryPrism3D": {
+      "types": "./dist/plots/ternaryPrism3D.d.ts",
+      "default": "./dist/plots/ternaryPrism3D.js"
+    },
+    "./terrain3D": {
+      "types": "./dist/plots/terrain3D.d.ts",
+      "default": "./dist/plots/terrain3D.js"
+    },
+    "./text3D": {
+      "types": "./dist/plots/text3D.d.ts",
+      "default": "./dist/plots/text3D.js"
+    },
+    "./tiledTerrain3D": {
+      "types": "./dist/plots/tiledTerrain3D.d.ts",
+      "default": "./dist/plots/tiledTerrain3D.js"
+    },
+    "./timeline3D": {
+      "types": "./dist/plots/timeline3D.d.ts",
+      "default": "./dist/plots/timeline3D.js"
+    },
+    "./traceSequence3D": {
+      "types": "./dist/plots/traceSequence3D.d.ts",
+      "default": "./dist/plots/traceSequence3D.js"
+    },
+    "./trajectory3D": {
+      "types": "./dist/plots/trajectory3D.d.ts",
+      "default": "./dist/plots/trajectory3D.js"
+    },
+    "./tree3D": {
+      "types": "./dist/plots/tree3D.d.ts",
+      "default": "./dist/plots/tree3D.js"
+    },
+    "./treemap3D": {
+      "types": "./dist/plots/treemap3D.d.ts",
+      "default": "./dist/plots/treemap3D.js"
+    },
+    "./tricontour3D": {
+      "types": "./dist/plots/tricontour3D.d.ts",
+      "default": "./dist/plots/tricontour3D.js"
+    },
+    "./tricontourf3D": {
+      "types": "./dist/plots/tricontourf3D.d.ts",
+      "default": "./dist/plots/tricontourf3D.js"
+    },
+    "./trips3D": {
+      "types": "./dist/plots/trips3D.d.ts",
+      "default": "./dist/plots/trips3D.js"
+    },
+    "./trisurf3D": {
+      "types": "./dist/plots/trisurf3D.d.ts",
+      "default": "./dist/plots/trisurf3D.js"
+    },
+    "./tube3D": {
+      "types": "./dist/plots/tube3D.d.ts",
+      "default": "./dist/plots/tube3D.js"
+    },
+    "./vectorField3D": {
+      "types": "./dist/plots/vectorField3D.d.ts",
+      "default": "./dist/plots/vectorField3D.js"
+    },
+    "./violin3D": {
+      "types": "./dist/plots/violin3D.d.ts",
+      "default": "./dist/plots/violin3D.js"
+    },
+    "./volSurface3D": {
+      "types": "./dist/plots/volSurface3D.d.ts",
+      "default": "./dist/plots/volSurface3D.js"
+    },
+    "./volume3D": {
+      "types": "./dist/plots/volume3D.d.ts",
+      "default": "./dist/plots/volume3D.js"
+    },
+    "./voronoi3D": {
+      "types": "./dist/plots/voronoi3D.d.ts",
+      "default": "./dist/plots/voronoi3D.js"
+    },
+    "./voxel3D": {
+      "types": "./dist/plots/voxel3D.d.ts",
+      "default": "./dist/plots/voxel3D.js"
+    },
+    "./waterfall3D": {
+      "types": "./dist/plots/waterfall3D.d.ts",
+      "default": "./dist/plots/waterfall3D.js"
+    },
+    "./waterfallSpectrum3D": {
+      "types": "./dist/plots/waterfallSpectrum3D.d.ts",
+      "default": "./dist/plots/waterfallSpectrum3D.js"
+    },
+    "./windGlobe3D": {
+      "types": "./dist/plots/windGlobe3D.d.ts",
+      "default": "./dist/plots/windGlobe3D.js"
+    },
+    "./wireOverlay": {
+      "types": "./dist/plots/wireOverlay.d.ts",
+      "default": "./dist/plots/wireOverlay.js"
+    },
+    "./wireframe3D": {
+      "types": "./dist/plots/wireframe3D.d.ts",
+      "default": "./dist/plots/wireframe3D.js"
+    },
+    "./wordCloud3D": {
+      "types": "./dist/plots/wordCloud3D.d.ts",
+      "default": "./dist/plots/wordCloud3D.js"
+    },
+    "./yieldCurve3D": {
+      "types": "./dist/plots/yieldCurve3D.d.ts",
+      "default": "./dist/plots/yieldCurve3D.js"
+    },
     "./live": {
       "types": "./dist/live/index.d.ts",
       "default": "./dist/live/index.js"
+    },
+    "./loaders": {
+      "types": "./dist/loaders/index.d.ts",
+      "default": "./dist/loaders/index.js"
     },
     "./styles": {
       "types": "./dist/styles.d.ts",
@@ -59,7 +759,7 @@
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "npm run build && node scripts/audit.mjs && node scripts/size.mjs && node --test \"test/*.test.ts\"",
+    "test": "npm run build && tsc -p test/types && node scripts/audit.mjs && node scripts/size.mjs && node --test \"test/*.test.ts\"",
     "visual": "node scripts/visual.mjs",
     "check": "node scripts/check.mjs",
     "bench": "node scripts/bench.mjs",

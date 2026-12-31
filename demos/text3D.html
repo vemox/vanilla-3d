@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>text3D</title>
+<link rel="stylesheet" href="../dist/style.css">
+<link rel="stylesheet" href="demo.css">
+<script type="importmap">{ "imports": { "@vemox/vanilla-3d/text3D": "../dist/plots/text3D.js" } }</script>
+</head>
+<body>
+<header>
+  <h1>text3D</h1>
+  <button type="button" id="live">Start live data</button>
+  <label><input id="marker" type="checkbox" checked> Markers</label>
+  <label>Font size <input id="v-font-size" type="range" min="9" max="20" value="12"></label>
+  <output id="stats"></output>
+</header>
+<main id="plot"></main>
+<script type="module">
+import { text3D } from "@vemox/vanilla-3d/text3D";
+
+const names = ["engine", "view", "feed", "queue", "store", "theme", "math", "scales", "camera", "events", "rows", "color", "device", "errors", "shell", "axes", "labels", "tooltip", "controls", "a11y"];
+const row = (i) => ({
+  id: names[i % names.length] + (i >= names.length ? ` ${Math.floor(i / names.length) + 1}` : ""),
+  text: names[i % names.length] + (i >= names.length ? ` ${Math.floor(i / names.length) + 1}` : ""),
+  x: Math.sin(i * 2.4) * (1 + (i % 7)), y: (i * 3) % 11, z: Math.cos(i * 2.4) * (1 + (i % 7)),
+  series: i % 4, priority: 100 - i,
+});
+const plot = text3D(document.querySelector("#plot"), { data: names.map((_, i) => row(i)), live: { maxPoints: 60 } });
+
+let timer = 0;
+let next = names.length;
+const live = document.querySelector("#live");
+live.onclick = () => {
+  if (timer) { clearInterval(timer); timer = 0; live.textContent = "Start live data"; return; }
+  live.textContent = "Stop live data";
+  timer = setInterval(() => plot.upsertData({ ...row(next++), priority: next }), 250);
+};
+document.querySelector("#marker").onchange = (e) => plot.update({ marker: e.target.checked });
+document.querySelector("#v-font-size").oninput = (e) => {
+  document.querySelector("#plot").style.setProperty("--v3d-font-size", `${e.target.value}px`);
+  plot.restyle();
+};
+const stats = () => {
+  const d = plot.getDiagnostics();
+  document.querySelector("#stats").textContent = `${d.shownTexts} of ${d.texts} labels shown`;
+};
+plot.on("datacommit", () => requestAnimationFrame(stats));
+requestAnimationFrame(() => requestAnimationFrame(stats));
+window.plot = plot;
+window.ready = true;
+</script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 import { codeBlock } from "../docs-kit/code.js";
 import { h } from "../docs-kit/dom.js";
 import { VARS } from "../lib/core/theme.js";
+import { CATALOG } from "./catalog.js";
 import { optionTable } from "../docs-kit/pages/item.js";
 
 /** Plain text with `code` spans. */
@@ -13,7 +14,7 @@ export const guides = [
   {
     id: "start", title: "Getting started", lead: "Install, mount a plot and remove it again.",
     sections: () => [
-      { title: "Status", body: p("Vanilla 3D 0.1.0 is an early release. Five plots exist, all partial, and the API may change.") },
+      { title: "Status", body: p(`Vanilla 3D is an early release. ${Object.keys(CATALOG).length + 5} plots exist, all partial, and the API may change.`) },
       { title: "First plot", body: js('import { scatter3D } from "@vemox/vanilla-3d";\nimport "@vemox/vanilla-3d/style.css";\n\nconst plot = scatter3D(document.querySelector("#points"), { data: [{ x: 1, y: 2, z: 3 }] });\nplot.destroy();') },
       { title: "Without a bundler", body: [p("Import one plot through an import map and add the styles from code."), js('import { scatter3D } from "@vemox/vanilla-3d/scatter3D";\nimport { injectStyles } from "@vemox/vanilla-3d/styles";\n\ninjectStyles();')] },
       { title: "Size", body: p("A plot takes the height of its container. If the container has none, `--v3d-plot-height` applies.") },
@@ -24,6 +25,13 @@ export const guides = [
     sections: () => [
       { title: "Append", body: [p("Rows wait in a queue and are applied once per frame. A rolling window keeps the newest rows."), js("const plot = scatter3D(element, { live: { maxPoints: 5000 } });\nplot.appendData({ x: 1, y: 2, z: 3 });")] },
       { title: "Streams", body: [p("`./live` has `fromWebSocket`, `fromEventSource`, `fromFetchStream`, `fromAsyncIterable` and `fromMessagePort`. Static plots never load it."), js('import { fromWebSocket } from "@vemox/vanilla-3d/live";\n\nconst stream = fromWebSocket(plot, "wss://example.com/points");\nstream.close();')] },
+    ],
+  },
+  {
+    id: "loaders", title: "Mesh files", lead: "Read OBJ, PLY and STL files into a mesh.",
+    sections: () => [
+      { title: "Parsers", body: [p("`parseOBJ(text)` and `parsePLY(text)` take a string. PLY has to be the ASCII form. `parseSTL(input)` takes a string or an `ArrayBuffer`. All return `{ positions, indices, values? }`."), js('import { parseSTL } from "@vemox/vanilla-3d/loaders";\nimport { mesh3D } from "@vemox/vanilla-3d/mesh3D";\nimport "@vemox/vanilla-3d/style.css";\n\nconst response = await fetch("part.stl");\nconst plot = mesh3D(element, { data: parseSTL(await response.arrayBuffer()) });')] },
+      { title: "Where the mesh goes", body: p("`mesh3D`, `wireOverlay`, `femMesh3D` and `scalarOnMesh3D` take this shape.") },
     ],
   },
   {

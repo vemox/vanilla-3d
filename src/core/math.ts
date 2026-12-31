@@ -97,3 +97,16 @@ export function rayBox(origin: Vec3, direction: Vec3, box: ArrayLike<number>): n
   }
   return near <= far ? near : Infinity;
 }
+
+/** The ray under a point, in the coordinates the matrix projects from. `x` and `y` in pixels. */
+export function screenRay(matrix: Mat4, x: number, y: number, width: number, height: number): { origin: Vec3; direction: Vec3 } | null {
+  const m = mat4();
+  if (!invert(m, matrix)) return null;
+  const nx = (x / width) * 2 - 1, ny = 1 - (y / height) * 2;
+  const unproject = (depth: number): Vec3 => {
+    const w = m[3]! * nx + m[7]! * ny + m[11]! * depth + m[15]!;
+    return [0, 1, 2].map((r) => (m[r]! * nx + m[r + 4]! * ny + m[r + 8]! * depth + m[r + 12]!) / w) as Vec3;
+  };
+  const origin = unproject(-1), end = unproject(1);
+  return { origin, direction: [end[0] - origin[0], end[1] - origin[1], end[2] - origin[2]] };
+}

@@ -20,16 +20,20 @@ export function placeLabels(
   height: number,
   bounds: { width: number; height: number },
   dpr: number,
+  taken: readonly Placed[] = [],
 ): Placed[] {
   const out: Placed[] = [];
   const snap = (v: number): number => Math.round(v * dpr) / dpr;
+  const occupied: Placed[] = [...taken];
   for (const label of [...labels].sort((a, b) => b.priority - a.priority)) {
     const width = Math.ceil(measure(label.text));
     const left = snap(label.x - width / 2);
     const top = snap(label.y - height / 2);
     if (left < 0 || top < 0 || left + width > bounds.width || top + height > bounds.height) continue;
-    if (out.some((o) => left < o.left + o.width + 2 && left + width + 2 > o.left && top < o.top + o.height && top + height > o.top)) continue;
-    out.push({ ...label, left, top, width, height });
+    if (occupied.some((o) => left < o.left + o.width + 2 && left + width + 2 > o.left && top < o.top + o.height && top + height > o.top)) continue;
+    const placed = { ...label, left, top, width, height };
+    occupied.push(placed);
+    out.push(placed);
   }
   return out;
 }
