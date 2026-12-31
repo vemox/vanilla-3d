@@ -56,3 +56,44 @@ export function project(out: Vec3, m: Mat4, x: number, y: number, z: number, wid
   out[2] = w;
   return true;
 }
+
+/** Inverse of a 4x4 matrix, or false when there is none. */
+export function invert(out: Mat4, m: Mat4): boolean {
+  const a = Array.from(m), b = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  // Gauss-Jordan on rows of the column-major layout; the inverse comes out in the same layout.
+  for (let c = 0; c < 4; c++) {
+    let pivot = c;
+    for (let r = c + 1; r < 4; r++) if (Math.abs(a[r * 4 + c]!) > Math.abs(a[pivot * 4 + c]!)) pivot = r;
+    const p = a[pivot * 4 + c]!;
+    if (Math.abs(p) < 1e-12) return false;
+    for (let k = 0; k < 4; k++) {
+      [a[c * 4 + k], a[pivot * 4 + k]] = [a[pivot * 4 + k]!, a[c * 4 + k]!];
+      [b[c * 4 + k], b[pivot * 4 + k]] = [b[pivot * 4 + k]!, b[c * 4 + k]!];
+    }
+    for (let k = 0; k < 4; k++) {
+      a[c * 4 + k]! /= p;
+      b[c * 4 + k]! /= p;
+    }
+    for (let r = 0; r < 4; r++) {
+      const f = a[r * 4 + c]!;
+      if (r === c || !f) continue;
+      for (let k = 0; k < 4; k++) {
+        a[r * 4 + k]! -= f * a[c * 4 + k]!;
+        b[r * 4 + k]! -= f * b[c * 4 + k]!;
+      }
+    }
+  }
+  out.set(b);
+  return true;
+}
+
+/** Distance along a ray to an axis-aligned box `[x0,y0,z0,x1,y1,z1]`, or Infinity. */
+export function rayBox(origin: Vec3, direction: Vec3, box: ArrayLike<number>): number {
+  let near = 0, far = Infinity;
+  for (let a = 0; a < 3; a++) {
+    const t0 = (box[a]! - origin[a]!) / direction[a]!, t1 = (box[a + 3]! - origin[a]!) / direction[a]!;
+    near = Math.max(near, Math.min(t0, t1));
+    far = Math.min(far, Math.max(t0, t1));
+  }
+  return near <= far ? near : Infinity;
+}

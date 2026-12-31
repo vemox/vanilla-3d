@@ -17,7 +17,7 @@ export interface Cartesian {
   changed(reset?: boolean): void;
   /** `bounds` is `[min x, min y, min z, max x, max y, max z]`. It is only called after a change. */
   domains(bounds: () => number[] | null, fixed: FixedDomains | undefined): [number, number][];
-  lines(names: readonly [string, string, string]): LineSet[];
+  lines(names: readonly [string, string, string], categories?: readonly (readonly string[] | undefined)[]): LineSet[];
   drawLabels(matrix: Mat4): void;
   destroy(): void;
 }
@@ -46,16 +46,21 @@ export function cartesian(view: View): Cartesian {
       }
       return domains;
     },
-    lines(names) {
+    lines(names, categories) {
       const az = (view.camera.state.azimuth * Math.PI) / 180;
       const octant: [number, number, number] = [
         Math.sin(az) >= 0 ? 1 : -1, view.camera.state.elevation >= 0 ? 1 : -1, Math.cos(az) >= 0 ? 1 : -1,
       ];
-      const next = `${octant}|${domains!.join(";")}|${names.join(";")}`;
+      const next = `${octant}|${domains!.join(";")}|${names.join(";")}|${JSON.stringify(categories ?? [])}`;
       if (next !== key) {
         key = next;
         axes = axesGeometry(
-          [0, 1, 2].map((a) => ({ label: names[a]!, domain: domains![a]! })) as [AxisSpec, AxisSpec, AxisSpec],
+          [0, 1, 2].map((a) => {
+            const axis: AxisSpec = { label: names[a]!, domain: domains![a]! };
+            const list = categories?.[a];
+            if (list) axis.categories = list;
+            return axis;
+          }) as [AxisSpec, AxisSpec, AxisSpec],
           octant,
         );
       }

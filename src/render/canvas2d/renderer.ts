@@ -33,6 +33,8 @@ export function canvasRenderer(canvas: HTMLCanvasElement): Renderer | null {
         }
         ctx.stroke();
       }
+      for (const layer of scene.layers ?? []) layer.canvas(ctx, scene);
+      if (!points) return;
       if (points.alive > CANVAS_LIMIT) {
         ctx.fillStyle = css(scene.palette[0]!);
         ctx.fillText(`WebGL2 is needed to draw more than ${CANVAS_LIMIT} points`, 12, 20);

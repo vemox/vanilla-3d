@@ -22,7 +22,8 @@ export type RendererFactory = (canvas: HTMLCanvasElement, lost: () => void, rest
 
 export interface ViewHooks {
   /** Called on every frame before drawing, visible or not. */
-  update(): void;
+  /** Return true while something is still moving and needs more frames. */
+  update(): boolean | void;
   draw(): void;
   fail(error: Error): void;
 }
@@ -127,12 +128,13 @@ export function mountView(container: HTMLElement, options: ViewOptions, factorie
     dirty: true,
     visible: true,
     update(dt) {
-      hooks?.update();
-      if (!camera.moving) return false;
+      const animating = hooks?.update() === true;
+      if (animating) item.dirty = true;
+      if (!camera.moving) return animating;
       if (reduced.matches) camera.set(camera.target, true);
       else camera.step(dt);
       item.dirty = true;
-      return camera.moving;
+      return camera.moving || animating;
     },
     draw() {
       if (!view.width || !view.height) return;

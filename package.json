@@ -14,6 +14,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./bar3D": {
+      "types": "./dist/plots/bar3D.d.ts",
+      "default": "./dist/plots/bar3D.js"
+    },
     "./bubble3D": {
       "types": "./dist/plots/bubble3D.d.ts",
       "default": "./dist/plots/bubble3D.js"
@@ -21,6 +25,10 @@
     "./line3D": {
       "types": "./dist/plots/line3D.d.ts",
       "default": "./dist/plots/line3D.js"
+    },
+    "./parametricCurve3D": {
+      "types": "./dist/plots/parametricCurve3D.d.ts",
+      "default": "./dist/plots/parametricCurve3D.js"
     },
     "./scatter3D": {
       "types": "./dist/plots/scatter3D.d.ts",

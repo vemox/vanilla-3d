@@ -3,6 +3,8 @@ import { tickFormatter, ticks } from "../core/scale.ts";
 export interface AxisSpec {
   label: string;
   domain: [number, number];
+  /** Names instead of numbers: one equal slot each. The domain is ignored. */
+  categories?: readonly string[];
 }
 
 export interface AxisText {
@@ -31,8 +33,10 @@ export function axesGeometry(axes: readonly [AxisSpec, AxisSpec, AxisSpec], octa
   const back = octant.map((s) => -s);
 
   axes.forEach((axis, a) => {
-    const [d0, d1] = axis.domain;
-    const values = ticks(d0, d1);
+    const names = axis.categories;
+    // Grid lines go between categories, labels in their middle.
+    const [d0, d1] = names ? [0, Math.max(1, names.length)] : axis.domain;
+    const values = names ? Array.from({ length: names.length + 1 }, (_, i) => i) : ticks(d0, d1);
     const format = tickFormatter(values.length > 1 ? values[1]! - values[0]! : 1);
     const at = (v: number): number => ((v - d0) / (d1 - d0)) * 2 - 1;
     const others = [0, 1, 2].filter((o) => o !== a) as [number, number];
@@ -58,9 +62,9 @@ export function axesGeometry(axes: readonly [AxisSpec, AxisSpec, AxisSpec], octa
       others.forEach((o, i) => (p[o] = p[o]! + out[i]! * distance));
       return p;
     };
-    for (const v of values) {
-      const [x, y, z] = place(at(v), 1);
-      labels.push({ x, y, z, text: format(v), priority: 1 });
+    for (const [i, v] of (names ?? values).entries()) {
+      const [x, y, z] = place(at(typeof v === "string" ? i + 0.5 : v), 1);
+      labels.push({ x, y, z, text: typeof v === "string" ? v : format(v), priority: 1 });
     }
     const [x, y, z] = place(a === 1 ? 1.2 : 0, a === 1 ? 1 : 4.2);
     labels.push({ x, y, z, text: axis.label, priority: 2 });

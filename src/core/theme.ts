@@ -3,7 +3,7 @@
  * This is the only module that may hold colour literals.
  */
 export type ThemeName = "light" | "dark" | "high-contrast";
-export type VarType = "color" | "number" | "length" | "font" | "text";
+export type VarType = "color" | "number" | "length" | "time" | "font" | "text";
 
 export interface VarSpec {
   type: VarType;
@@ -19,7 +19,7 @@ export interface VarSpec {
 const color = (dark: string, light: string, high: string, help: string, charts?: string): VarSpec => ({
   type: "color", value: [dark, light, high], help, ...(charts ? { charts } : {}),
 });
-const num = (type: "number" | "length", value: number, min: number, max: number, help: string, charts?: string): VarSpec => ({
+const num = (type: "number" | "length" | "time", value: number, min: number, max: number, help: string, charts?: string): VarSpec => ({
   type, value, min, max, help, ...(charts ? { charts } : {}),
 });
 const series = (n: number, dark: string, light: string, high: string): VarSpec =>
@@ -30,7 +30,7 @@ export type ColorName =
   | "background" | "foreground" | "muted-color" | `series-${Series}` | "axis-color" | "grid-color"
   | "hover-color" | "selection-color" | "tooltip-background" | "tooltip-color" | "tooltip-border-color" | "border-color";
 export type NumberName =
-  | "font-size" | "font-weight" | "axis-width" | "grid-width" | "point-size" | "line-width" | "bubble-max-size" | "bubble-outline-width" | "selection-ring-width" | "dim-opacity"
+  | "font-size" | "font-weight" | "axis-width" | "grid-width" | "point-size" | "bar-ratio" | "ambient" | "update-duration" | "line-width" | "bubble-max-size" | "bubble-outline-width" | "selection-ring-width" | "dim-opacity"
   | "tooltip-radius" | "tooltip-padding" | "tooltip-max-width" | "tooltip-z-index" | "border-radius" | "plot-height"
   | "camera-azimuth" | "camera-elevation" | "camera-fov";
 export type VarName = ColorName | NumberName | "font-family";
@@ -62,6 +62,9 @@ export const VARS: Record<VarName, VarSpec> = {
   "line-width": num("length", 2, 0, 32, "Width of data lines", "line-width"),
   "bubble-max-size": num("length", 36, 2, 200, "Diameter of the largest bubble"),
   "bubble-outline-width": num("length", 1, 0, 8, "Gap in the background colour around a bubble"),
+  "bar-ratio": num("number", 0.7, 0.05, 1, "Share of its slot that a bar fills", "bar-ratio"),
+  ambient: num("number", 0.55, 0, 1, "Light on faces turned away from the light; 1 is flat colour"),
+  "update-duration": num("time", 300, 0, 5000, "Length of data transitions, such as `300ms`", "update-duration"),
   "hover-color": color("#ffffff", "#101114", "#ffffff", "Ring around the hovered point"),
   "selection-color": color("#ffe27a", "#9a6b00", "#ffff00", "Ring around selected points"),
   "selection-ring-width": num("length", 2, 1, 8, "Width of hover and selection rings"),
@@ -120,6 +123,10 @@ export function parseValue(spec: VarSpec, text: string, parseColor: ColorParser)
   if (spec.type === "color") return parseColor(text);
   if (spec.type === "font") return /[;{}<]/.test(text) ? null : text;
   if (spec.type === "text") return text;
+  if (spec.type === "time") {
+    const time = /^(\d*\.?\d+)(ms|s)?$/.exec(text);
+    return time ? Math.min(spec.max!, Number(time[1]) * (time[2] === "s" ? 1000 : 1)) : null;
+  }
   const match = (spec.type === "length" ? /^(-?\d*\.?\d+)(px)?$/ : /^(-?\d*\.?\d+)$/).exec(text);
   return match ? Math.min(spec.max!, Math.max(spec.min!, Number(match[1]))) : null;
 }

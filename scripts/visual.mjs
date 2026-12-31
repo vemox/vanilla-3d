@@ -9,7 +9,7 @@ const update = process.argv.includes("--update");
 mkdirSync(at("golden"), { recursive: true });
 mkdirSync(at("out"), { recursive: true });
 let failed = 0;
-for (const plot of ["scatter3D", "bubble3D", "line3D"]) for (const dpr of [1, 2]) {
+for (const plot of ["scatter3D", "bubble3D", "line3D", "parametricCurve3D", "bar3D"]) for (const dpr of [1, 2]) {
   for (const scheme of ["dark", "light"]) {
     const browser = await open({ dpr, scheme });
     await browser.goto(`demos/${plot}.html`);

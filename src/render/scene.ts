@@ -19,7 +19,9 @@ export interface Scene {
   matrix: Mat4;
   background: Rgba;
   lines: LineSet[];
-  points: PointStore;
+  points?: PointStore;
+  /** Extra geometry of a plot, drawn after the lines and before the points. */
+  layers?: Layer[];
   /** world = (position - center) * scale */
   center: Vec3;
   scale: Vec3;
@@ -30,6 +32,14 @@ export interface Scene {
   rim: number;
   rings: { slot: number; color: Rgba }[];
   ringWidth: number;
+}
+
+/** Geometry that only some plots have. It brings its own drawing code. */
+export interface Layer {
+  gl(gl: WebGL2RenderingContext, scene: Scene): void;
+  canvas(ctx: CanvasRenderingContext2D, scene: Scene): void;
+  /** Free what `gl` created. */
+  destroy(): void;
 }
 
 export interface Renderer {

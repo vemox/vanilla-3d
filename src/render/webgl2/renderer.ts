@@ -173,7 +173,7 @@ class Buffers {
   draw(scene: Scene): void {
     const gl = this.gpu.gl;
     const { width, height } = scene;
-    this.sync(scene.points);
+    if (scene.points) this.sync(scene.points);
     this.gpu.target(width, height);
     gl.viewport(0, 0, width, height);
     gl.scissor(0, 0, width, height);
@@ -222,6 +222,12 @@ class Buffers {
       this.lineBuffers.delete(data);
     }
 
+    for (const layer of scene.layers ?? []) {
+      gl.depthMask(true);
+      layer.gl(gl, scene);
+    }
+
+    if (!scene.points) return this.finish(width, height);
     const points = this.gpu.points;
     gl.useProgram(points.handle);
     gl.bindVertexArray(this.vao);
@@ -254,6 +260,11 @@ class Buffers {
       }
       this.pointTo(0);
     }
+    this.finish(width, height);
+  }
+
+  private finish(width: number, height: number): void {
+    const gl = this.gpu.gl;
     gl.disable(gl.SCISSOR_TEST);
     gl.bindVertexArray(null);
     this.gpu.present(width, height);

@@ -141,6 +141,43 @@ await check("a line joins the rows of a series in both renderers and follows ups
   }
   return out.every((v) => v === true) || out;`);
 
+await check("a parametric curve extends, is replaced and removed, and rejects bad input", `
+  const fn = (t) => [t, t % 2, 0];
+  const { plot } = await mountAs("parametricCurve3D", { data: { id: "a", fn, from: 0, to: 10, samples: 11 } });
+  await frames();
+  const points = () => (plot.flush(), plot.getDiagnostics().points);
+  const out = [points()];
+  plot.appendData({ id: "a", to: 15 }); plot.appendData({ id: "a", to: 12 }); out.push(points());
+  plot.upsertData({ id: "a", fn, from: 0, to: 1, samples: 3 }); out.push(points());
+  let code; try { plot.setData([{ id: "b", fn, from: 1, to: 0 }]); } catch (e) { code = e.code; } out.push(code, points());
+  plot.removeData(["a"]); out.push(points()); plot.destroy();
+  return String(out) === "11,16,3,invalid-input,3,0" || out;`);
+
+await check("bars upsert by key, tween, stack and are picked by ray in both renderers", `
+  const out = [];
+  for (const renderer of ["auto", "canvas2d"]) {
+    const { box, plot } = await mountAs("bar3D", { renderer, data: [{ x: "a", z: "p", value: 5 }, { x: "a", z: "p", series: "s", value: 3 }],
+      mode: "stacked", domain: [0, 10], style: { "series-1": "red", background: "black", ambient: 1, "camera-azimuth": 0, "camera-elevation": 0, "update-duration": "200ms" } });
+    await frames();
+    const count = ${count};
+    const before = await count(plot, ${red});
+    plot.appendData({ x: "a", z: "p", value: 1 }); await frames(2);
+    const during = plot.getDiagnostics().draws;
+    await new Promise((r) => setTimeout(r, 400)); await frames();
+    const after = await count(plot, ${red});
+    const animated = plot.getDiagnostics().draws > during;
+    const rest = plot.getDiagnostics().draws; await frames(10);
+    const idle = plot.getDiagnostics().draws === rest;
+    let hit; plot.on("hover", (p) => (hit = p));
+    const stage = box.querySelector(".v3d-stage"), r = stage.getBoundingClientRect();
+    stage.dispatchEvent(new PointerEvent("pointermove", { clientX: r.left + r.width / 2, clientY: r.top + r.height * 0.58, bubbles: true, pointerId: 1 }));
+    await frames();
+    const state = { bars: plot.getDiagnostics().bars, shrunk: after < before / 3, animated, idle, hit: hit?.x };
+    out.push(state.bars === 2 && state.shrunk && animated && idle && hit?.x === "a" ? true : { renderer, before, after, ...state });
+    plot.destroy();
+  }
+  return out.every((v) => v === true) || out;`);
+
 if (browser.errors.length) { failed++; console.log(browser.errors.slice(0, 3).join("\n")); }
 await browser.close();
 process.exitCode = failed ? 1 : 0;
