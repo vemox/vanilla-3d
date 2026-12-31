@@ -2,6 +2,14 @@
 
 All notable changes to `@vemox/vanilla-3d`. Generated from `changelog/components` with `node changelog/sync.mjs`.
 
+## 0.1.0 — 2026-12-31
+
+Same plots as 0.0.1. This is the version npm and JSR publish. 0.0.1 is already on npm and cannot be published again.
+
+### Changed
+
+- The package records its GitHub repository, which npm checks before it accepts the release.
+
 ## 0.0.1 — 2026-12-31
 
 The first release. The five plots are all partial.

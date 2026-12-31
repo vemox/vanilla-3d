@@ -13,7 +13,7 @@ export const guides = [
   {
     id: "start", title: "Getting started", lead: "Install, mount a plot and remove it again.",
     sections: () => [
-      { title: "Status", body: p("Vanilla 3D 0.0.1 is an early release. Five plots exist, all partial, and the API may change.") },
+      { title: "Status", body: p("Vanilla 3D 0.1.0 is an early release. Five plots exist, all partial, and the API may change.") },
       { title: "First plot", body: js('import { scatter3D } from "@vemox/vanilla-3d";\nimport "@vemox/vanilla-3d/style.css";\n\nconst plot = scatter3D(document.querySelector("#points"), { data: [{ x: 1, y: 2, z: 3 }] });\nplot.destroy();') },
       { title: "Without a bundler", body: [p("Import one plot through an import map and add the styles from code."), js('import { scatter3D } from "@vemox/vanilla-3d/scatter3D";\nimport { injectStyles } from "@vemox/vanilla-3d/styles";\n\ninjectStyles();')] },
       { title: "Size", body: p("A plot takes the height of its container. If the container has none, `--v3d-plot-height` applies.") },
