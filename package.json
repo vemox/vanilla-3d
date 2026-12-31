@@ -1,9 +1,15 @@
 {
   "name": "@vemox/vanilla-3d",
-  "version": "0.0.1",
+  "version": "0.1.1",
   "description": "Zero-dependency 3D plots on canvas for TypeScript and JavaScript.",
   "license": "Apache-2.0",
   "author": "vemox",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vemox/vanilla-3d.git"
+  },
+  "bugs": "https://github.com/vemox/vanilla-3d/issues",
+  "homepage": "https://vemox.github.io/vanilla-3d/",
   "type": "module",
   "sideEffects": [
     "**/*.css"
@@ -757,6 +763,9 @@
     "visual": "node scripts/visual.mjs",
     "check": "node scripts/check.mjs",
     "bench": "node scripts/bench.mjs",
+    "site:build": "npm run build && node site/build.mjs",
+    "site:check": "node --test \"site/boundary/*.test.mjs\" site/docs-kit/verify/docs-kit.test.mjs",
+    "site:serve": "node site/serve.mjs",
     "prepack": "npm run build"
   },
   "devDependencies": {

@@ -1,4 +1,6 @@
 /** Option, method and event tables, written from the types in src/. Update them when the types change. */
+import { CATALOG } from "./catalog.js";
+
 const row = (name, type, text, def) => ({ name, type, text, def });
 const SHARED = [
   row("theme", '"light" | "dark" | "high-contrast"', "Base colours. CSS variables win over it.", "system"),
@@ -53,3 +55,75 @@ export const EVENTS = [
   row("streamstatus · error", "string · Error", "State of a `./live` source, and failures."),
   row("destroy", "null", "Sent once."),
 ];
+
+const AXES = [
+  row("labels", "[string, string, string]", "Axis titles."),
+  row("domain", "{ x?, y?, z? }", "Fixed domains. An axis left out follows the data."),
+];
+const VALUE = [
+  row("labels", "[string, string, string]", "Axis titles: x, value, z."),
+  row("domain", "[number, number]", "Fixed value domain."),
+  row("maxRows", "number", "Keep only the newest rows."),
+];
+const FIGURE_METHODS = [
+  row("setData(data)", "void", "Replace everything."),
+  row("appendData · upsertData", "void", "Add rows, or add and replace by `id`."),
+  row("patchData · removeData · applyBatch · clear", "void", "Change or remove rows by `id`."),
+  row("update(patch)", "void", "Change options of a live plot, such as `theme`, `style` or `labels`."),
+  row("select(keys)", "void", "Select by key, or `null` for none."),
+  ...COMMON,
+];
+const GRID_METHODS = [
+  row("setData(data) · appendData(rows)", "void", "Replace the grid, or add rows at the far end."),
+  row("patchData(region) · clear()", "void", "Replace a block of values, or empty the grid."),
+  row("update(patch)", "void", "Change options of a live plot."),
+  row("select(keys)", "void", "Select by key, or `null` for none."),
+  ...COMMON,
+];
+
+for (const [id, entry] of Object.entries(CATALOG)) {
+  if (entry.kind === "dashboard") {
+    OPTIONS[id] = [
+      row("panels", "{ id, title, create(container), span? }[]", "The panels. `create` returns an object with `destroy()`."),
+      row("columns", "number", "Columns of the grid.", "2"),
+    ];
+    METHODS[id] = [
+      row("add(panel) · remove(id)", "void", "Add or replace a panel, or take one away."),
+      row("panel(id)", "object | undefined", "What `create` returned."),
+      row("destroy()", "void", "Destroy every panel and remove the grid."),
+    ];
+    continue;
+  }
+  if (entry.kind === "tour") {
+    OPTIONS[id] = [
+      row("plot", "{ flyTo, select }", "The plot the steps move and select in."),
+      row("steps", "{ title, text?, camera?, select?, duration?, enter? }[]", "The steps. `duration` is in milliseconds while playing, 4000 if left out."),
+      row("autoplay", "boolean", "Start playing at once.", "false"),
+    ];
+    METHODS[id] = [
+      row("go(index) · next() · previous()", "void", "Move to a step."),
+      row("play() · pause()", "void", "Step through on its own, or stop."),
+      row("index()", "number", "The current step, from 0."),
+      row("destroy()", "void", "Remove the controls. The plot stays."),
+    ];
+    continue;
+  }
+  const own = (entry.options ?? []).map(([name, , type, def, text]) => row(name, type, text, def));
+  if (entry.kind === "grid") {
+    OPTIONS[id] = [row("data", "GridData", "`{ x, z, values }`, one row of values per `z`."), ...own, ...VALUE, ...SHARED];
+    METHODS[id] = GRID_METHODS;
+  } else if (entry.kind === "text") {
+    OPTIONS[id] = [row("data", "TextRow[]", "`{ x, y, z, text, id?, series?, priority? }`."), ...own, ...AXES, row("live.maxPoints", "number", "Keep only the newest labels."), ...SHARED];
+    METHODS[id] = FIGURE_METHODS;
+  } else {
+    OPTIONS[id] = [
+      row("data", entry.data[0], entry.data[1]),
+      ...own,
+      ...(entry.equal ? [] : AXES),
+      row("live.maxRows", "number", "Keep only the newest rows."),
+      ...(entry.animated ? [row("play", "boolean", "Run the animation. Stays still when the reader asks for reduced motion.", "true")] : []),
+      ...SHARED,
+    ];
+    METHODS[id] = FIGURE_METHODS;
+  }
+}
