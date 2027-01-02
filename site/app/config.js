@@ -8,6 +8,7 @@ const groups = [...new Set(items.map((item) => item.group))].map((group) => ({ g
 const search = [
   ...items.map((item) => ({ title: item.title, group: item.group, href: item.href, keywords: item.keywords, note: item.summary, item })),
   ...guides.map((guide) => ({ title: guide.title, group: "Guide", href: `#/guides/${guide.id}`, note: guide.lead })),
+  { title: "Theme studio", group: "Tool", href: "#/studio", note: "Make a light and a dark theme for your plots.", keywords: ["colour", "color", "css", "tokens"] },
   { title: "Changelog", group: "Page", href: "#/changelog", note: "What changed in every version." },
 ];
 
@@ -22,6 +23,7 @@ export default {
   nav: [
     { id: "items", label: "Plots", href: "#/plots/scatter3D" },
     { id: "docs", label: "Docs", href: "#/guides/start" },
+    { id: "studio", label: "Theme studio", href: "#/studio" },
     { id: "changelog", label: "Changelog", href: "#/changelog" },
   ],
   sidebar: [{ group: "Guides", items: guideLinks }, ...groups],
@@ -29,7 +31,7 @@ export default {
   suggested: search.slice(0, 6),
   preview: (entry, host) => (entry.item ? content.mount(entry.item, host, { compact: true }) : null),
   footer: [
-    { title: "Vanilla 3D", links: [{ label: "Plots", href: "#/plots/scatter3D" }, { label: "Changelog", href: "#/changelog" }] },
+    { title: "Vanilla 3D", links: [{ label: "Plots", href: "#/plots/scatter3D" }, { label: "Theme studio", href: "#/studio" }, { label: "Changelog", href: "#/changelog" }] },
     { title: "Guides", links: guideLinks },
     { title: "Source", links: [{ label: "GitHub", href: REPO }, { label: "Apache 2.0 licence", href: `${REPO}/blob/main/LICENSE` }] },
   ],

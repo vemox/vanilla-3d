@@ -5,6 +5,7 @@ import { mountPlot, PLOTS, points } from "./plots.js";
 import { EVENTS, METHODS, OPTIONS } from "./reference.js";
 import { guides, rich } from "./guides.js";
 import { VARS } from "../lib/core/theme.js";
+import { plugin } from "./studio.js";
 import { h } from "../docs-kit/dom.js";
 import { prng } from "../lib/core/prng.js";
 
@@ -297,7 +298,7 @@ function bench() {
 
 export const content = {
   path: "plots",
-  studio: false,
+  plugin,
   noun: { one: "plot", many: "plots" },
   tagline: "3D plots on canvas",
   items,
