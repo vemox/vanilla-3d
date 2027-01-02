@@ -143,6 +143,7 @@ export function volumeLayer(): VolumeLayer {
 
   return {
     set,
+    heavy: true,
     gl(context: WebGL2RenderingContext, scene: Scene): void {
       if (gl !== context || !context.isProgram(program)) setup(context);
       if (uploaded !== version) upload(context);

@@ -356,6 +356,7 @@ export function pointPlot(container: HTMLElement, options: PointPlotOptions, kin
     scene.width = view.width;
     scene.height = view.height;
     scene.background = style.background;
+    scene.look = style;
     scene.palette = Array.from({ length: 12 }, (_, i) => style[`series-${i + 1}` as "series-1"]);
     scene.pointSize = style["point-size"] * dpr;
     scene.dim = selected.size ? style["dim-opacity"] : 1;

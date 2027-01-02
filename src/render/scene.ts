@@ -1,6 +1,7 @@
 import type { Mat4, Vec3 } from "../core/math.ts";
 import type { PointStore } from "../core/store.ts";
 import type { Rgba } from "../core/theme.ts";
+import type { Look } from "./webgl2/light.ts";
 
 /** Line segments in world space: six floats per segment. */
 export interface LineSet {
@@ -32,12 +33,15 @@ export interface Scene {
   rim: number;
   rings: { slot: number; color: Rgba }[];
   ringWidth: number;
+  look?: Look;
+  samples?: number;
 }
 
 /** Geometry that only some plots have. It brings its own drawing code. */
 export interface Layer {
   gl(gl: WebGL2RenderingContext, scene: Scene): void;
   canvas(ctx: CanvasRenderingContext2D, scene: Scene): void;
+  heavy?: boolean;
   /** Free what `gl` created. */
   destroy(): void;
 }

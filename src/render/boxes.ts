@@ -2,6 +2,7 @@
 import { project, type Vec3 } from "../core/math.ts";
 import { css, linear, type Rgba } from "../core/theme.ts";
 import type { Layer } from "./scene.ts";
+import { LIGHT_GLSL, setLight } from "./webgl2/light.ts";
 
 export const BOX_SELECTED = 1;
 export const BOX_HOVERED = 2;
@@ -31,27 +32,41 @@ layout(location=2) in vec4 foot;
 layout(location=3) in vec4 heights;
 layout(location=4) in vec2 info;
 uniform mat4 matrix;
-uniform float progress, ambient, dim;
-uniform vec3 palette[12], light, hoverColor, selectionColor;
+uniform float progress, dim;
+uniform vec3 palette[12], hoverColor, selectionColor;
 flat out vec4 color;
+flat out vec3 face, lo, hi;
+out vec3 world;
 void main() {
   vec2 y = mix(heights.xy, heights.zw, progress);
   vec3 p = vec3(mix(foot.x, foot.z, corner.x), mix(min(y.x, y.y), max(y.x, y.y), corner.y), mix(foot.y, foot.w, corner.z));
   int flags = int(info.y);
-  float shade = ambient + (1.0 - ambient) * max(dot(normal, normalize(light)), 0.0);
   vec3 base = palette[int(info.x) % 12];
   if ((flags & 1) != 0) base = mix(base, selectionColor, 0.65);
   if ((flags & 2) != 0) base = mix(base, hoverColor, 0.35);
-  color = vec4(base * shade, (flags & 1) != 0 ? 1.0 : dim);
+  color = vec4(base, (flags & 1) != 0 ? 1.0 : dim);
+  face = normal;
+  world = p;
+  lo = vec3(foot.x, min(y.x, y.y), foot.y);
+  hi = vec3(foot.z, max(y.x, y.y), foot.w);
   gl_Position = abs(y.y - y.x) > 1e-6 ? matrix * vec4(p, 1.0) : vec4(2.0, 2.0, 2.0, 1.0);
 }`;
 
 const FS = `#version 300 es
 precision highp float;
 flat in vec4 color;
+flat in vec3 face, lo, hi;
+in vec3 world;
 out vec4 outColor;
+${LIGHT_GLSL}
 void main() {
-  outColor = vec4(color.rgb * color.a, color.a);
+  vec3 size = hi - lo;
+  float bevel = min(0.014, 0.22 * min(size.x, min(size.y, size.z)));
+  vec3 edge = world - clamp(world, lo + bevel, hi - bevel);
+  vec3 n = dot(edge, edge) > 1e-10 ? edge : face;
+  float base = mix(0.62, 1.0, smoothstep(0.0, 0.5, world.y - lo.y));
+  vec3 lit = shaded(color.rgb, n, world) * mix(base, 1.0, step(1.0, ambient));
+  outColor = vec4(lit * color.a, color.a);
 }`;
 
 /** The six faces: outward normal and the four corners in order. */
@@ -134,10 +149,9 @@ export function boxLayer(state: BoxState): Layer {
       }
       g.uniformMatrix4fv(u("matrix"), false, scene.matrix);
       g.uniform1f(u("progress"), state.progress);
-      g.uniform1f(u("ambient"), state.ambient);
+      setLight(g, program!, scene.matrix, { "floor-glow": 0, gloss: scene.look?.gloss ?? 0, ambient: state.ambient });
       g.uniform1f(u("dim"), state.dim);
       g.uniform3fv(u("palette"), scene.palette.flatMap(toLinear));
-      g.uniform3f(u("light"), ...LIGHT);
       g.uniform3f(u("hoverColor"), ...toLinear(state.hover));
       g.uniform3f(u("selectionColor"), ...toLinear(state.selection));
       g.enable(g.CULL_FACE);

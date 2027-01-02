@@ -196,6 +196,7 @@ export function gridPlot<O extends GridOptions>(container: HTMLElement, opts: O,
       scene.width = view.width;
       scene.height = view.height;
       scene.background = style.background;
+      scene.look = style;
       kind.draw(scene, built, grid, style, dpr, rebuilt);
       view.renderer.render(scene);
       frame.drawLabels(matrix);

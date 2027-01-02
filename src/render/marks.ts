@@ -1,8 +1,9 @@
 import { project, type Vec3 } from "../core/math.ts";
 import { css, type Rgba } from "../core/theme.ts";
 import type { Layer, Scene } from "./scene.ts";
+import { LIGHT_GLSL, setLight, SPHERE_GLSL } from "./webgl2/light.ts";
 
-export const TRIANGLE_STRIDE = 8;
+export const TRIANGLE_STRIDE = 11;
 export const SEGMENT_STRIDE = 11;
 export const DOT_STRIDE = 9;
 
@@ -21,11 +22,14 @@ const TRIANGLE_VS = `#version 300 es
 layout(location=0) in vec3 position;
 layout(location=1) in vec4 color;
 layout(location=2) in float lit;
+layout(location=3) in vec3 normal;
 uniform mat4 matrix;
 out vec3 world;
 out vec4 tint;
 out float light;
+out vec3 smoothed;
 void main() {
+  smoothed = normal;
   world = position;
   tint = color;
   light = lit;
@@ -44,11 +48,13 @@ const TRIANGLE_FS = `${HEAD}
 in vec3 world;
 in vec4 tint;
 in float light;
-uniform float ambient;
+in vec3 smoothed;
+${LIGHT_GLSL}
 void main() {
-  vec3 n = normalize(cross(dFdx(world), dFdy(world)));
-  float shade = light > 0.5 ? ambient + (1.0 - ambient) * abs(dot(n, normalize(vec3(0.15, 0.82, 0.55)))) : 1.0;
-  outColor = vec4(toLinear(tint.rgb) * shade * tint.a, tint.a);
+  vec3 flat_ = cross(dFdx(world), dFdy(world));
+  vec3 n = dot(smoothed, smoothed) > 1e-16 ? smoothed : flat_;
+  vec3 color = light > 0.5 ? shaded(toLinear(tint.rgb), n, world) : toLinear(tint.rgb);
+  outColor = vec4(color * tint.a, tint.a);
 }`;
 
 const SEGMENT_VS = `#version 300 es
@@ -86,7 +92,8 @@ flat in vec4 tint;
 uniform float core;
 void main() {
   float past = max(max(-uv.x, uv.x - len), 0.0);
-  float alpha = clamp(half_ - length(vec2(past, uv.y)) + 0.5, 0.0, 1.0) * tint.a;
+  float gap = half_ - length(vec2(past, uv.y));
+  float alpha = clamp(gap / max(fwidth(gap), 1e-4) + 0.5, 0.0, 1.0) * tint.a;
   if (alpha <= 0.01 || alpha < core) discard;
   outColor = vec4(toLinear(tint.rgb) * alpha, alpha);
 }`;
@@ -120,12 +127,15 @@ flat in float radius;
 flat in float kind;
 flat in vec4 tint;
 uniform float core;
+${SPHERE_GLSL}
 void main() {
   float d = kind == 1.0 ? max(abs(uv.x), abs(uv.y)) : length(uv);
-  float alpha = clamp(radius - d + 0.5, 0.0, 1.0) * tint.a;
+  float alpha = clamp((radius - d) / max(fwidth(d), 1e-4) + 0.5, 0.0, 1.0) * tint.a;
   if (kind == 2.0) alpha = tint.a * exp(-4.0 * d * d / max(radius * radius, 1.0));
   if (alpha <= 0.01 || alpha < core) discard;
-  outColor = vec4(toLinear(tint.rgb) * alpha, alpha);
+  vec3 color = toLinear(tint.rgb);
+  if (kind == 0.0) color = sphered(color, uv / max(radius, 1.0));
+  outColor = vec4(color * alpha, alpha);
 }`;
 
 interface Program {
@@ -161,7 +171,7 @@ function attributes(gl: WebGL2RenderingContext, stride: number, sizes: readonly 
 
 const rgba = (data: Float32Array, at: number): Rgba => [data[at]!, data[at + 1]!, data[at + 2]!, data[at + 3]!];
 
-export function markLayer(state: MarkBuffers, ambient: () => number): Layer {
+export function markLayer(state: MarkBuffers): Layer {
   let gl: WebGL2RenderingContext | null = null;
   let triangles: Program, segments: Program, dots: Program;
   let quad: WebGLBuffer;
@@ -177,7 +187,7 @@ export function markLayer(state: MarkBuffers, ambient: () => number): Layer {
     context.bufferData(context.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), context.STATIC_DRAW);
     context.bindVertexArray(triangles.vao);
     context.bindBuffer(context.ARRAY_BUFFER, triangles.buffer);
-    attributes(context, TRIANGLE_STRIDE, [3, 4, 1], 0, 0);
+    attributes(context, TRIANGLE_STRIDE, [3, 4, 1, 3], 0, 0);
     for (const [target, stride, sizes] of [[segments, SEGMENT_STRIDE, [3, 3, 4, 1]], [dots, DOT_STRIDE, [3, 4, 1, 1]]] as const) {
       context.bindVertexArray(target.vao);
       context.bindBuffer(context.ARRAY_BUFFER, quad);
@@ -262,11 +272,11 @@ export function markLayer(state: MarkBuffers, ambient: () => number): Layer {
         g.uniformMatrix4fv(g.getUniformLocation(target.handle, "matrix"), false, scene.matrix);
         g.uniform2f(g.getUniformLocation(target.handle, "viewport"), scene.width, scene.height);
         g.uniform1f(g.getUniformLocation(target.handle, "dpr"), state.dpr);
+        setLight(g, target.handle, scene.matrix, scene.look);
       };
       const count = state.triangles.length / TRIANGLE_STRIDE;
       if (count) {
         use(triangles);
-        g.uniform1f(g.getUniformLocation(triangles.handle, "ambient"), ambient());
         g.enable(g.POLYGON_OFFSET_FILL);
         g.polygonOffset(1, 1);
         g.drawArrays(g.TRIANGLES, 0, state.opaque);
