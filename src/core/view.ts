@@ -65,6 +65,8 @@ export function mountView(container: HTMLElement, options: ViewOptions, factorie
   card.append(stage);
   card.classList.toggle("v3d-card--auto", container.clientHeight === 0);
   container.append(card);
+  // Without a page there are no computed styles and no size to measure. Both are read again on arrival.
+  let adrift = !card.isConnected;
 
   let draws = 0, losses = 0;
   let destroyed = false;
@@ -117,6 +119,19 @@ export function mountView(container: HTMLElement, options: ViewOptions, factorie
   const home = (): CameraState => ({ azimuth: style["camera-azimuth"], elevation: style["camera-elevation"], distance: 6.2 });
   const camera = new OrbitCamera(home());
   const orbit = mat4(), projection = mat4();
+  const placed = new Set<string>();
+  const place = (next: Partial<CameraState>): Partial<CameraState> => {
+    for (const key of Object.keys(next)) placed.add(key);
+    return next;
+  };
+  const arrive = (): void => {
+    adrift = false;
+    card.style.display = "none";
+    card.classList.toggle("v3d-card--auto", container.clientHeight === 0);
+    card.style.display = "";
+    readStyle();
+    camera.set(Object.fromEntries(Object.entries(home()).filter(([key]) => !placed.has(key))), true);
+  };
 
   const invalidate = (): void => {
     if (destroyed) return;
@@ -143,6 +158,7 @@ export function mountView(container: HTMLElement, options: ViewOptions, factorie
       draws++;
     },
     resize(w, h, ratio) {
+      if (adrift && card.isConnected) arrive();
       size.width = w;
       size.height = h;
       size.dpr = ratio;
@@ -199,11 +215,11 @@ export function mountView(container: HTMLElement, options: ViewOptions, factorie
       unregister = register(item, [container, card]);
     },
     setCamera(next) {
-      camera.set(next, true);
+      camera.set(place(next), true);
       invalidate();
     },
     flyTo(next, ms = 600) {
-      camera.set(next, reduced.matches, ms);
+      camera.set(place(next), reduced.matches, ms);
       invalidate();
       return new Promise((resolve) => {
         const check = (): void => {
