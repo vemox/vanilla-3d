@@ -37,7 +37,7 @@ export const guides = [
   {
     id: "theming", title: "CSS variables", lead: "Every colour and size the plots read.",
     sections: () => [
-      { title: "Order", body: p("An option in code wins, then `--v3d-*`, then `--charts-*`, then the theme.") },
+      { title: "Order", body: p("An option in code wins, then `--v3d-*`, then `--charts-*`, then the theme. For the flat look without lighting, set `--v3d-ambient: 1` and `--v3d-floor-glow: 0`.") },
       { title: "Variables", body: optionTable(Object.entries(VARS).map(([name, spec]) => ({ name: `--v3d-${name}`, type: spec.type, def: Array.isArray(spec.value) ? spec.value[1] : String(spec.value), text: rich(spec.help) })), "CSS variables") },
     ],
   },

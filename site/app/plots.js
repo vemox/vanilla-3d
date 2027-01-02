@@ -48,8 +48,5 @@ export function mountPlot(id, host, { height = 360, data, ...options } = {}) {
   host.append(box);
   const plot = PLOTS[id].make(box, { theme: theme.scheme, data: data ?? PLOTS[id].data(), ...options });
   live.add(plot);
-  // Pages are built before they are attached, and a detached plot cannot read CSS variables.
-  const attached = new ResizeObserver(() => { if (box.isConnected) { attached.disconnect(); plot.restyle(); } });
-  attached.observe(box);
-  return { plot, destroy() { attached.disconnect(); live.delete(plot); plot.destroy(); box.remove(); } };
+  return { plot, destroy() { live.delete(plot); plot.destroy(); box.remove(); } };
 }

@@ -45,11 +45,15 @@ const COMMON = [
 ];
 const UPDATE = row("update(patch)", "void", "Change options of a live plot. `data`, `context`, `renderer` and `live` stay as they are.");
 export const METHODS = {
-  scatter3D: [row("setData · appendData · upsertData", "void", "Replace, add, or add and replace by `id`."), row("patchData · removeData · applyBatch · clear", "void", "Change or remove rows by `id`."), row("select(ids)", "void", "Select rows by `id`, or `null` for none."), UPDATE, ...COMMON],
+  line3D: [row("setData · appendData · upsertData", "void", "Replace, add, or add and replace by `id`."), row("patchData · removeData · applyBatch · clear", "void", "Change or remove rows by `id`."), row("select(ids)", "void", "Select rows by `id`, or `null` for none."), UPDATE, ...COMMON],
   parametricCurve3D: [row("setData · upsertData · removeData · clear", "void", "Replace, add or remove curves."), row("appendData({ id, to })", "void", "Continue a curve up to a larger `t`."), row("select(id)", "void", "Select a whole curve."), UPDATE, ...COMMON],
   bar3D: [row("setData · appendData · removeData · clear", "void", "A bar with the same `x`, `z` and `series` is replaced."), row("select(keys)", "void", "Select bars by key."), row("update(patch)", "void", "Change `mode`, `labels`, `domain`, `theme`, `style` or `ariaLabel`."), ...COMMON],
 };
-METHODS.bubble3D = METHODS.line3D = METHODS.scatter3D;
+METHODS.bubble3D = METHODS.line3D;
+METHODS.scatter3D = [
+  row("setArrays(arrays)", "void", "Draw typed arrays `{ x, y, z, series?, bounds? }`, up to hundreds of millions of points. The arrays are kept, not copied. Each point takes 8 bytes of graphics memory, hover reads a sample, and selection and `appendData` need rows."),
+  ...METHODS.line3D,
+];
 export const EVENTS = [
   row("hover · click", "point | bar | null", "What is under the pointer, or was clicked."),
   row("select", "array", "The selection changed by the reader."),
