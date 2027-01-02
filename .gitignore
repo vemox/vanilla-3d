@@ -6,3 +6,5 @@ test/golden/
 site/dist/
 
 Makefile
+
+HANDOFF-TO-DOCS.md
