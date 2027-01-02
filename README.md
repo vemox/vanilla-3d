@@ -19,11 +19,31 @@ plot.appendData({ x: 2, y: 1, z: 4 });
 plot.destroy();
 ```
 
+## Millions of points
+
+`scatter3D` also takes typed arrays, without one object per point:
+
+```ts
+const plot = scatter3D(element);
+plot.setArrays({ x, y, z });          // Float32Array or any array of numbers
+plot.setArrays({ x, y, z, series });  // series: index of each point
+```
+
+While the camera moves, as many points are drawn as the graphics card manages per frame. When it rests, the rest follows, up to every point.
+
+- The arrays are kept, not copied. After a change in place, call `setArrays` again.
+- The card holds 8 bytes per point: 800 MB for 100 million.
+- Finding the data range takes about half a second for 100 million points. Pass `bounds: [minX, minY, minZ, maxX, maxY, maxZ]` to skip it.
+- Hover reads a sample of at most 262,144 points. Selection and `appendData` work with rows only.
+- Style with `--v3d-cloud-point-size`, `--v3d-cloud-color`, `--v3d-cloud-fog` and `--v3d-cloud-depth-shade`.
+
+`demos/scatter3DArrays.html` draws up to 100 million points and shows the frame rate.
+
 ## Develop
 
 ```sh
 npm install
-npm test            # build, audit, size budget, node tests
+npm test            # build, audit, size report, node tests
 npm run check       # interaction, fallback, context loss, leaks (needs Chrome)
 npm run visual      # golden screenshots; add -- --update to rewrite them
 npm run bench       # shared against own contexts, takes several minutes without a GPU

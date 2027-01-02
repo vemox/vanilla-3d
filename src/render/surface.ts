@@ -130,7 +130,7 @@ export function surfaceLayer(state: SurfaceState): Layer {
       g.uniform3f(u("mid"), state.mid[0], state.mid[1], state.mid[2]);
       g.uniform3f(u("high"), state.high[0], state.high[1], state.high[2]);
       g.uniform3f(u("solid"), state.solid[0], state.solid[1], state.solid[2]);
-      setLight(g, program!, scene.matrix, { "floor-glow": 0, gloss: (scene.look?.gloss ?? 0) * 0.22, ambient: state.ambient });
+      setLight(g, program!, scene.matrix, { ...scene.look, "floor-glow": 0, gloss: (scene.look?.gloss ?? 0) * 0.22, ambient: state.ambient });
       g.uniform4f(u("wire"), ...state.wire);
       g.uniform2f(u("ramp"), ...state.ramp);
       g.uniform1f(u("wireWidth"), state.wireWidth * (scene.samples ?? 1));

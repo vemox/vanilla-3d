@@ -12,7 +12,7 @@ async function check(name, body) {
     console.log(`pass  ${name}`);
   } catch (error) {
     failed++;
-    console.log(`FAIL  ${name}: ${error.message.split("\n").slice(0, 6).join(" ")}`);
+    console.log(`FAIL  ${name}: ${error.message.split("\n").join(" ")}`);
   }
 }
 const rows = `[{id:"a",x:0,y:0,z:0},{id:"b",x:1,y:1,z:1},{id:"c",x:.5,y:.5,z:.5}]`;
@@ -265,6 +265,32 @@ await check("text labels upsert, patch and remove, stay text, are picked and nev
     out.push(ok || { renderer, first, state, second, clicked, d }); plot.destroy();
   }
   return out.every((v) => v === true) || out;`);
+
+await check("typed arrays are drawn in full, picked, and replaced by rows", `
+  const count = 600000, x = new Float32Array(count), y = new Float32Array(count), z = new Float32Array(count);
+  for (let i = 1; i < count; i++) { x[i] = (i * 0.754877666) % 1; y[i] = (i * 0.569840291) % 1; z[i] = (i * 0.3618) % 1; }
+  x[0] = y[0] = z[0] = .5;
+  const out = [];
+  for (const options of [{}, { renderer: "canvas2d" }]) {
+    const { box, plot } = mount({ ...options, style: { "colormap-low": "red", "colormap-mid": "red", "colormap-high": "red", "cloud-depth-shade": 0, "cloud-fog": 0 } });
+    plot.setArrays({ x, y, z });
+    for (let i = 0; i < 20; i++) await frames();
+    const image = await createImageBitmap(await plot.exportPNG());
+    const c = new OffscreenCanvas(image.width, image.height).getContext("2d"); c.drawImage(image, 0, 0);
+    const px = c.getImageData(0, 0, image.width, image.height).data;
+    let red = 0; for (let i = 0; i < px.length; i += 4) if (px[i] > 200 && px[i + 1] < 40) red++;
+    const stage = box.querySelector(".v3d-stage"), r = stage.getBoundingClientRect();
+    let hovered; plot.on("hover", (p) => (hovered = p));
+    stage.dispatchEvent(new PointerEvent("pointermove", { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, bubbles: true, pointerId: 1 }));
+    await frames();
+    const marked = !box.querySelector(".v3d-marker").hidden && box.querySelector(".v3d-tooltip").textContent.includes("x:");
+    const total = plot.getDiagnostics().points;
+    let refused = false; try { plot.appendData({ x: 0, y: 0, z: 0 }); } catch (e) { refused = e.code === "invalid-input"; }
+    plot.setData([{ x: 1, y: 1, z: 1 }]); await frames();
+    out.push(red > 1000, hovered?.x !== undefined, marked, total === count, refused, plot.getDiagnostics().points === 1);
+    plot.destroy();
+  }
+  return out.every(Boolean) || out;`);
 
 await check("a plot made in a detached container reads its CSS once it is on the page", `
   const rules = document.createElement("style");

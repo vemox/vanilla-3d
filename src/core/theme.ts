@@ -28,12 +28,13 @@ const series = (n: number, dark: string, light: string, high: string): VarSpec =
 type Series = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 export type ColorName =
   | "background" | "foreground" | "muted-color" | `series-${Series}` | "axis-color" | "grid-color"
-  | "hover-color" | "selection-color" | "tooltip-background" | "tooltip-color" | "tooltip-border-color" | "border-color" | "colormap-low" | "colormap-mid" | "colormap-high" | "wireframe-color";
+  | "hover-color" | "selection-color" | "tooltip-background" | "tooltip-color" | "tooltip-border-color" | "border-color" | "colormap-low" | "colormap-mid" | "colormap-high" | "wireframe-color" | "light-color";
 export type NumberName =
-  | "font-size" | "font-weight" | "axis-width" | "grid-width" | "point-size" | "bar-ratio" | "ambient" | "gloss" | "floor-glow" | "update-duration" | "line-width" | "bubble-max-size" | "bubble-outline-width" | "selection-ring-width" | "dim-opacity"
+  | "font-size" | "font-weight" | "axis-width" | "grid-width" | "point-size" | "cloud-point-size" | "cloud-fog" | "cloud-depth-shade" | "bar-ratio" | "ambient" | "gloss" | "floor-glow" | "light-azimuth" | "light-elevation" | "shininess" | "rim-light" | "colorbar-width" | "colorbar-height" | "update-duration" | "line-width" | "bubble-max-size" | "bubble-outline-width" | "selection-ring-width" | "dim-opacity"
   | "tooltip-radius" | "tooltip-padding" | "tooltip-max-width" | "tooltip-z-index" | "border-radius" | "plot-height"
   | "camera-azimuth" | "camera-elevation" | "camera-fov";
-export type VarName = ColorName | NumberName | "font-family";
+export type TextName = "font-family" | "cloud-color" | "tooltip-shadow";
+export type VarName = ColorName | NumberName | TextName;
 
 export const VARS: Record<VarName, VarSpec> = {
   background: color("#101114", "#ffffff", "#000000", "Card and canvas fill", "background"),
@@ -59,6 +60,10 @@ export const VARS: Record<VarName, VarSpec> = {
   "grid-color": color("#ffffff09", "#00000030", "#ffffff80", "Grid lines", "grid-color"),
   "grid-width": num("length", 1, 0, 8, "Width of grid lines", "grid-width"),
   "point-size": num("length", 6, 1, 64, "Point diameter"),
+  "cloud-point-size": num("length", 2, 1, 16, "Point diameter when the points come from `setArrays`"),
+  "cloud-color": { type: "text", value: "height", help: "Colour of points from `setArrays` without series: `height` follows the colormap along y, `series` uses series 1" },
+  "cloud-fog": num("number", 0.35, 0, 1, "How far distant points of `setArrays` fade into the background"),
+  "cloud-depth-shade": num("number", 0.6, 0, 1, "Shading at depth edges of points from `setArrays`; 0 is none"),
   "line-width": num("length", 2, 0, 32, "Width of data lines", "line-width"),
   "bubble-max-size": num("length", 36, 2, 200, "Diameter of the largest bubble"),
   "bubble-outline-width": num("length", 1, 0, 8, "Gap in the background colour around a bubble"),
@@ -66,6 +71,14 @@ export const VARS: Record<VarName, VarSpec> = {
   ambient: num("number", 0.55, 0, 1, "Light on faces turned away from the light; 1 is flat colour"),
   gloss: num("number", 0.5, 0, 1, "Strength of highlights on lit shapes; 0 is matte"),
   "floor-glow": num("number", 0.6, 0, 1, "Soft shadow or coloured light that the data casts on the floor; 0 is none"),
+  "light-color": color("#ffffff", "#ffffff", "#ffffff", "Colour of the light on shaded shapes"),
+  "light-azimuth": num("number", 0, -180, 180, "Degrees by which the light is turned sideways from its usual place"),
+  "light-elevation": num("number", 0, -90, 90, "Degrees by which the light is raised or lowered from its usual place"),
+  shininess: num("number", 1, 0.1, 8, "Sharpness of highlights; above 1 is tighter, below 1 is broader"),
+  "rim-light": num("number", 1, 0, 4, "Strength of the light along the edges of shaded shapes"),
+  "colorbar-width": num("length", 12, 2, 64, "Width of the colour bar"),
+  "colorbar-height": num("length", 96, 16, 1000, "Height of the colour bar"),
+  "tooltip-shadow": { type: "text", value: "none", help: "Box shadow of the tooltip" },
   "update-duration": num("time", 300, 0, 5000, "Length of data transitions, such as `300ms`", "update-duration"),
   "colormap-low": color("#440154", "#440154", "#440154", "Colour of the lowest value (the default stops are viridis-like and colour-blind safe)", "heat-low"),
   "colormap-mid": color("#21918c", "#21918c", "#21918c", "Colour of the middle value", "heat-mid"),
@@ -91,7 +104,7 @@ export const VARS: Record<VarName, VarSpec> = {
 };
 
 export type Rgba = [number, number, number, number];
-export type Style = Record<ColorName, Rgba> & Record<NumberName, number> & Record<"font-family", string>;
+export type Style = Record<ColorName, Rgba> & Record<NumberName, number> & Record<TextName, string>;
 
 const THEME_INDEX: Record<ThemeName, number> = { dark: 0, light: 1, "high-contrast": 2 };
 

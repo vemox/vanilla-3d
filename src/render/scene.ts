@@ -1,3 +1,4 @@
+import type { Cloud } from "../core/cloud.ts";
 import type { Mat4, Vec3 } from "../core/math.ts";
 import type { PointStore } from "../core/store.ts";
 import type { Rgba } from "../core/theme.ts";
@@ -21,6 +22,8 @@ export interface Scene {
   background: Rgba;
   lines: LineSet[];
   points?: PointStore;
+  /** Points of very large typed arrays, drawn over several frames instead of `points`. */
+  cloud?: { data: Cloud; size: number; fog: number; shade: number; ramp: Rgba[] | null };
   /** Extra geometry of a plot, drawn after the lines and before the points. */
   layers?: Layer[];
   /** world = (position - center) * scale */

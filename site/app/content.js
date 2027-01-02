@@ -6,6 +6,7 @@ import { EVENTS, METHODS, OPTIONS } from "./reference.js";
 import { guides, rich } from "./guides.js";
 import { VARS } from "../lib/core/theme.js";
 import { h } from "../docs-kit/dom.js";
+import { prng } from "../lib/core/prng.js";
 
 const PACKAGE = "@vemox/vanilla-3d";
 const ABOUT = {
@@ -194,6 +195,7 @@ export const items = Object.entries(ABOUT).map(([id, [title, group, summary]]) =
 const KNOBS = {
   scatter3D: ["point-size"], bubble3D: ["bubble-max-size"], line3D: ["line-width", "point-size"], parametricCurve3D: ["line-width"], bar3D: ["bar-ratio", "ambient"],
 };
+const TOKENS = { scatter3D: ["gloss", "floor-glow", "cloud-point-size", "cloud-color", "cloud-fog", "cloud-depth-shade"], bubble3D: ["gloss", "floor-glow"], bar3D: ["gloss", "floor-glow"] };
 const LIVE = {
   scatter3D: "plot.appendData({ x: 2, y: 1, z: 4 });", bubble3D: "plot.appendData({ x: 2, y: 1, z: 4, value: 8 });",
   line3D: 'plot.appendData({ x: 11, y: 0, z: 1, series: "a" });', parametricCurve3D: 'plot.appendData({ id: "helix", to: Math.PI * 10 });',
@@ -213,6 +215,30 @@ function code(id, values) {
   return source(id, extra);
 }
 const draw = (id, host, options) => mountPlot(id, host, options).destroy;
+
+const knot = (count) => {
+  const random = prng(3);
+  const x = new Float32Array(count), y = new Float32Array(count), z = new Float32Array(count);
+  const noise = () => (random() + random() + random() - 1.5) * 0.18;
+  for (let i = 0; i < count; i++) {
+    const t = random() * Math.PI * 2, r = 3 + Math.cos(2 * t);
+    x[i] = r * Math.cos(3 * t) + noise();
+    y[i] = Math.sin(2 * t) * 1.6 + noise();
+    z[i] = r * Math.sin(3 * t) + noise();
+  }
+  return { x, y, z };
+};
+
+const LARGE = {
+  title: "Very large data from typed arrays",
+  text: "`setArrays` takes one array per axis instead of one object per point. Each point takes 8 bytes of graphics memory. While the camera moves a sample is drawn. Hover reads a sample, and selection and `appendData` need rows.",
+  code: `const plot = scatter3D(element, { table: false });\n\nplot.setArrays({ x, y, z }); // Float32Array or any array of numbers\nplot.setArrays({ x, y, z, series }); // series: index of each point`,
+  render(host) {
+    const { plot, destroy } = mountPlot("scatter3D", host, { data: [], table: false });
+    plot.setArrays(knot(500_000));
+    return destroy;
+  },
+};
 
 const related = (item) => items.filter((other) => other.id !== item.id && other.group === item.group).map((other) => ({ title: other.title, href: other.href }));
 
@@ -235,9 +261,9 @@ function page(item) {
       { label: "All plots", code: `import { ${id} } from "${PACKAGE}";\nimport "${PACKAGE}/style.css";` },
     ],
     usage: { title: "Add data and clean up", text: "Changes are queued and drawn once per frame.", code: `${source(id)}\n\n${LIVE[id]}\n\n// when the view goes away\nplot.destroy();` },
-    variants: [],
+    variants: id === "scatter3D" ? [{ ...LARGE, text: rich(LARGE.text) }] : [],
     api: [{ title: "Options", rows: OPTIONS[id].map(rich.row) }, { title: "Methods", rows: METHODS[id].map(rich.row) }, { title: "Events", rows: EVENTS.map(rich.row) }],
-    tokens: () => ["background", "foreground", "series-1", "series-2", "grid-color", "axis-color", ...KNOBS[id]].map((name) => ({ name: `--v3d-${name}`, text: VARS[name].help })),
+    tokens: () => ["background", "foreground", "series-1", "series-2", "grid-color", "axis-color", ...KNOBS[id], ...(TOKENS[id] ?? [])].map((name) => ({ name: `--v3d-${name}`, text: VARS[name].help })),
     themingText: "Set these variables on the container or any parent, then call `restyle()`. A value of “not set” means the theme decides.",
     a11y: {
       text: "The plot takes keyboard focus, announces changes to screen readers and has a data table with exact values. The wheel zooms only with Ctrl or while the plot has focus, so the page still scrolls.",
