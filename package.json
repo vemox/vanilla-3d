@@ -1,6 +1,6 @@
 {
   "name": "@vemox/vanilla-3d",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Zero-dependency 3D plots on canvas for TypeScript and JavaScript.",
   "license": "PolyForm-Noncommercial-1.0.0",
   "author": "Vemox (https://vemox.de)",
@@ -767,7 +767,7 @@
     "check": "node scripts/check.mjs",
     "bench": "node scripts/bench.mjs",
     "site:build": "npm run build && node site/build.mjs",
-    "site:check": "node --test \"site/boundary/*.test.mjs\" site/docs-kit/verify/docs-kit.test.mjs",
+    "site:check": "node --test \"site/boundary/*.test.mjs\" site/docs-kit/verify/docs-kit.test.mjs site/docs-kit/verify/paddle.test.mjs",
     "site:serve": "node site/serve.mjs",
     "prepack": "npm run build"
   },

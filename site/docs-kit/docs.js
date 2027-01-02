@@ -15,6 +15,7 @@ export function createDocs(config, content) {
     return null;
   }
   if (isUntouched()) content.plugin?.old?.adopt?.();
+  if (config.pricing && new URLSearchParams(location.search).has("_ptxn") && !location.hash.startsWith("#/checkout")) history.replaceState(null, "", "#/checkout");
   const shell = createShell(config);
   watchCode(shell.main);
   const context = { config, content, shell };
@@ -43,6 +44,10 @@ export function createDocs(config, content) {
       if (guide) return { key: `/guides/${guide.id}`, nav: "docs", href: `#/guides/${guide.id}`, section, make: () => (guide.page ? guide.page(context) : articlePage(guide)) };
     }
     if (kind === "pricing" && config.pricing) return { key: "/pricing", nav: "pricing", href: "#/pricing", section: id, make: async () => (await import("./pages/pricing.js")).pricingPage(context) };
+    if (kind === "checkout" && config.pricing) {
+      const done = id === "success";
+      return { key: done ? "/checkout/success" : "/checkout", nav: "", make: async () => (await import("./pages/checkout.js")).checkoutPage(context, id) };
+    }
     if (kind === "changelog") return { key: "/changelog", nav: "changelog", href: "#/changelog", section: id && `v${id.replace(/^v/, "").replace(/[^a-z0-9]+/gi, "-")}`, make: () => changelogPage(content.releases()) };
     if (kind === "studio") return { key: "/studio", nav: "studio", href: "#/studio", code: id, make: async () => (await import("./studio/studio.js")).studioPage(context, id) };
     if (kind === "kit-fixture") return { key: path, nav: "", make: async () => (await import("./pages/fixture.js")).fixturePage(context, id) };

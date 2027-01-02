@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { sizes } from "../scripts/size.mjs";
 import { entries } from "../changelog/sync.mjs";
 import { seoFiles } from "./docs-kit/seo.js";
+import { paddleEnv, paddleTag } from "./docs-kit/paddle/config.js";
 
 const at = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 if (!existsSync(at("dist/index.js"))) {
@@ -17,6 +18,8 @@ mkdirSync(out, { recursive: true });
 for (const [from, to] of [["site/index.html", "index.html"], ["site/logo.svg", "logo.svg"], ["site/app", "app"], ["site/docs-kit", "docs-kit"], ["dist", "lib"]])
   cpSync(at(from), `${out}/${to}`, { recursive: true });
 rmSync(`${out}/docs-kit/verify`, { recursive: true, force: true });
+const page = paddleTag(readFileSync(at("site/index.html"), "utf8"), paddleEnv(at(".env")), console.log);
+writeFileSync(`${out}/index.html`, page);
 
 const releases = new Map();
 for (const [id, label] of [["components", "Library"], ["docs", "Docs site"]]) {
@@ -39,5 +42,5 @@ const meta = {
 };
 writeFileSync(`${out}/app/meta.js`, `export default ${JSON.stringify(meta)};\n`);
 writeFileSync(`${out}/.nojekyll`, "");
-for (const [file, text] of seoFiles(readFileSync(at("site/index.html"), "utf8"), { name: "Vanilla 3D", base: "https://vemox.github.io/vanilla-3d/" })) writeFileSync(`${out}/${file}`, text);
+for (const [file, text] of seoFiles(page, { name: "Vanilla 3D", base: "https://vemox.github.io/vanilla-3d/" })) writeFileSync(`${out}/${file}`, text);
 console.log(`site/dist is ready (${pkg.version})`);
