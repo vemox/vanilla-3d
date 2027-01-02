@@ -1,7 +1,7 @@
 /** The 3D part of the theme studio: plot variables, preview scenes, checks and export. */
 import { contrast, ensure, fromOklch, parseRgb, toOklch } from "../docs-kit/studio/colour.js";
 import { decode } from "../docs-kit/studio/codec.js";
-import { build, DEFAULTS, slugOf, valueOf } from "../docs-kit/studio/model.js";
+import { build, derive, slugOf, valueOf } from "../docs-kit/studio/model.js";
 import { TOKEN } from "../docs-kit/studio/tokens.js";
 import { h } from "../docs-kit/dom.js";
 import { onTheme, theme } from "../docs-kit/theme.js";
@@ -282,10 +282,13 @@ export const plugin = {
 export function wearPlots() {
   const style = document.createElement("style");
   document.head.append(style);
-  const lines = (values) => Object.entries(values).filter(([name, value]) => valid(name, value)).map(([name, value]) => `--v3d-${name}:${value};`).join("");
+  const lines = (values) => Object.entries(values).filter(([name, value]) => valid(shortOf(name), value)).map(([name, value]) => `${name}:${value};`).join("");
   const paint = (code) => {
-    const part = partOf(decode(code) ?? DEFAULTS);
-    style.textContent = `:root,[data-theme]{${lines(part.all)}}:root:not([data-theme="dark"]),:root [data-theme="light"]{${lines(part.light)}}:root[data-theme="dark"],:root [data-theme="dark"]{${lines(part.dark)}}`;
+    const worn = decode(code);
+    const built = worn && derive(worn).built;
+    style.textContent = worn
+      ? `:root:not([data-theme="dark"]) .v3d-box,[data-theme="light"] .v3d-box{${lines(variables(worn, built, "light"))}}[data-theme="dark"] .v3d-box{${lines(variables(worn, built, "dark"))}}`
+      : "";
     for (const plot of shown()) plot.restyle();
   };
   paint(theme.code);

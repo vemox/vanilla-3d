@@ -316,7 +316,7 @@ export const content = {
   benchTitle: "Drag to turn it",
   bench,
   galleryTitle: "All of them, drawn live",
-  colourText: "One colour goes in and the page follows, including the first series of every plot.",
+  colourText: "One colour goes in and the components follow, including the first series of every plot.",
   usage: { title: "Use it", text: "Install the package, import a plot and its stylesheet, and give it an element.", code: source("scatter3D") },
   facts: [
     { label: "Plots", value: String(Object.keys(PLOTS).length), source: "all still partial" },
