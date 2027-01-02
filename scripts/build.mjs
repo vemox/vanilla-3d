@@ -1,14 +1,17 @@
 /** Generate export lists, styles module and variable docs, then compile. */
 import { execFileSync } from "node:child_process";
-import { copyFileSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const at = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 const write = (path, text) => {
   let old = "";
   try { old = readFileSync(at(path), "utf8"); } catch {}
-  if (old !== text) writeFileSync(at(path), text);
+  if (old === text) return;
+  mkdirSync(dirname(at(path)), { recursive: true });
+  writeFileSync(at(path), text);
 };
 
 const plots = readdirSync(at("src/plots")).filter((f) => f.endsWith(".ts")).map((f) => f.slice(0, -3)).sort();

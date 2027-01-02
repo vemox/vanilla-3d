@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wireframe3D</title>
+<link rel="stylesheet" href="../dist/style.css">
+<link rel="stylesheet" href="demo.css">
+<script type="importmap">{ "imports": { "@vemox/vanilla-3d/wireframe3D": "../dist/plots/wireframe3D.js" } }</script>
+</head>
+<body>
+<header>
+  <h1>wireframe3D</h1>
+  <button type="button" id="live">Start live data</button>
+  <label>Every nth line <input id="stride" type="range" min="1" max="5" value="1"></label>
+  <label>Line width <input id="v-line-width" type="range" min="1" max="6" value="2"></label>
+  <output id="stats"></output>
+</header>
+<main id="plot"></main>
+<script type="module">
+import { wireframe3D } from "@vemox/vanilla-3d/wireframe3D";
+
+const x = Array.from({ length: 41 }, (_, i) => -4 + i / 5);
+const wave = (z) => x.map((v) => Math.sin(Math.hypot(v, z) * 1.6) / (1 + 0.25 * Math.hypot(v, z)));
+const plot = wireframe3D(document.querySelector("#plot"), { data: { x, z: x, values: x.map(wave) }, labels: ["x", "height", "z"], maxRows: 41 });
+
+let timer = 0;
+let next = 4;
+const live = document.querySelector("#live");
+live.onclick = () => {
+  if (timer) { clearInterval(timer); timer = 0; live.textContent = "Start live data"; return; }
+  live.textContent = "Stop live data";
+  timer = setInterval(() => {
+    next += 8 / 40;
+    plot.appendData({ z: next, values: wave(next - 8) });
+  }, 100);
+};
+document.querySelector("#stride").oninput = (e) => plot.update({ stride: Number(e.target.value) });
+document.querySelector("#v-line-width").oninput = (e) => {
+  document.querySelector("#plot").style.setProperty("--v3d-line-width", `${e.target.value}px`);
+  plot.restyle();
+};
+const stats = () => {
+  const d = plot.getDiagnostics();
+  document.querySelector("#stats").textContent = `${d.columns} × ${d.rows}`;
+};
+plot.on("datacommit", stats);
+stats();
+window.plot = plot;
+window.ready = true;
+</script>
+</body>
+</html>

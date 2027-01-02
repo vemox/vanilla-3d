@@ -255,6 +255,26 @@ await check("text labels upsert, patch and remove, stay text, are picked and nev
   }
   return out.every((v) => v === true) || out;`);
 
+await check("a plot made in a detached container reads its CSS once it is on the page", `
+  const rules = document.createElement("style");
+  rules.textContent = ".late { width: 400px; height: 500px; --v3d-background: black; --v3d-series-1: red; --v3d-camera-azimuth: 80; --v3d-camera-elevation: 50 }";
+  document.head.append(rules);
+  const shot = async (attachFirst) => {
+    const box = document.createElement("div"); box.className = "late";
+    const host = document.querySelector("#host"); host.textContent = "";
+    if (attachFirst) host.append(box);
+    const plot = scatter3D(box, { data: ${rows} });
+    if (!attachFirst) host.append(box);
+    await frames(6);
+    const card = box.querySelector(".v3d-card"), png = await (await plot.exportPNG()).arrayBuffer();
+    const out = [card.clientHeight, card.style.getPropertyValue("--_v3d-background"), new Uint8Array(png).join()];
+    plot.destroy();
+    return out;
+  };
+  const early = await shot(true), late = await shot(false);
+  rules.remove();
+  return String(early) === String(late) || { early: early.slice(0, 2), late: late.slice(0, 2), samePicture: early[2] === late[2] };`);
+
 if (browser.errors.length) { failed++; console.log(browser.errors.slice(0, 3).join("\n")); }
 await browser.close();
 process.exitCode = failed ? 1 : 0;

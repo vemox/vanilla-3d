@@ -34,6 +34,10 @@ Colour defaults are listed as dark / light / high contrast.
 | `--v3d-bar-ratio` | number | `0.7` | 0.05 – 1 | `--charts-bar-ratio` | Share of its slot that a bar fills |
 | `--v3d-ambient` | number | `0.55` | 0 – 1 |  | Light on faces turned away from the light; 1 is flat colour |
 | `--v3d-update-duration` | time | `300` | 0 – 5000 | `--charts-update-duration` | Length of data transitions, such as `300ms` |
+| `--v3d-colormap-low` | color | `#440154` / `#440154` / `#440154` |  | `--charts-heat-low` | Colour of the lowest value (the default stops are viridis-like and colour-blind safe) |
+| `--v3d-colormap-mid` | color | `#21918c` / `#21918c` / `#21918c` |  | `--charts-heat-mid` | Colour of the middle value |
+| `--v3d-colormap-high` | color | `#fde725` / `#fde725` / `#fde725` |  | `--charts-heat-high` | Colour of the highest value |
+| `--v3d-wireframe-color` | color | `#38d6bd` / `#007f73` / `#00ffd5` |  |  | Grid lines of wireframes and of surfaces with a wireframe |
 | `--v3d-hover-color` | color | `#ffffff` / `#101114` / `#ffffff` |  |  | Ring around the hovered point |
 | `--v3d-selection-color` | color | `#ffe27a` / `#9a6b00` / `#ffff00` |  |  | Ring around selected points |
 | `--v3d-selection-ring-width` | length | `2` | 1 – 8 |  | Width of hover and selection rings |
