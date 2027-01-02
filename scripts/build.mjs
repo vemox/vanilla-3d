@@ -58,7 +58,7 @@ write("jsr.json", JSON.stringify({
     "./loaders": "./src/loaders/index.ts",
     "./styles": "./src/styles.ts",
   },
-  publish: { include: ["src/**/*.ts", "README.md", "LICENSE", "jsr.json"] },
+  publish: { include: ["src/**/*.ts", "README.md", "LICENSE", "COMMERCIAL.md", "LICENSING.md", "licenses/*.txt", "jsr.json"] },
 }, null, 2) + "\n");
 
 rmSync(at("dist"), { recursive: true, force: true });

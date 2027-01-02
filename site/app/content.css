@@ -16,3 +16,7 @@
 .dk-hero__feature > .v3d-hero { margin-inline: auto; }
 .dk-stage__host > .v3d-box, .dk-example__stage > .v3d-box { flex: 1 1 100%; }
 .dk-gallery__stage > .v3d-box, .dk-palette__stage > .v3d-box { pointer-events: none; }
+.bench-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; width: 100%; }
+.bench-grid > * { min-width: 0; }
+.v3d-scene__title { margin: 0 0 var(--dk-2); font-size: var(--dk-size-sm); font-weight: 600; }
+.sp .sp-chart { min-width: 0; }

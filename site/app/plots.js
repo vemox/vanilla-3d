@@ -40,6 +40,8 @@ onTheme(() => {
   requestAnimationFrame(() => { for (const plot of live) { plot.update({ theme: scheme }); plot.restyle(); } });
 });
 
+export const shown = () => live;
+
 /** Puts a plot into `host`. Returns the plot and how to remove it. */
 export function mountPlot(id, host, { height = 360, data, ...options } = {}) {
   const box = document.createElement("div");

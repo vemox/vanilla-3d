@@ -1,8 +1,8 @@
 {
   "$schema": "https://jsr.io/schema/config-file.v1.json",
   "name": "@vemox/vanilla-3d",
-  "version": "0.1.1",
-  "license": "Apache-2.0",
+  "version": "1.0.0",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "exports": {
     ".": "./src/index.ts",
     "./adjacencyCube3D": "./src/plots/adjacencyCube3D.ts",
@@ -193,6 +193,9 @@
       "src/**/*.ts",
       "README.md",
       "LICENSE",
+      "COMMERCIAL.md",
+      "LICENSING.md",
+      "licenses/*.txt",
       "jsr.json"
     ]
   }
