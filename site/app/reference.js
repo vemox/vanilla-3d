@@ -37,14 +37,17 @@ const COMMON = [
   row("pause() · resume() · flush()", "void", "Hold back, continue or apply queued rows now."),
   row("setCamera(c) · flyTo(c, ms) · resetCamera()", "void", "Move the view: `azimuth`, `elevation`, `distance`."),
   row("restyle() · resize()", "void", "Read CSS variables again, or measure the container again."),
+  row("setOverflow(rule)", "void", "Change what happens when the queue is full, as `live.overflow` does."),
+  row("reportStream(status, error?)", "void", "Send `streamstatus`, or only `error` if one is given, for a source of your own."),
   row("exportPNG() · exportJSON()", "Promise<Blob> · string", "A picture, or the data with camera and selection."),
   row("getDiagnostics()", "Diagnostics", "Renderer, row counts, draws and context losses."),
   row("destroy()", "void", "Remove the plot and release everything."),
 ];
+const UPDATE = row("update(patch)", "void", "Change options of a live plot. `data`, `context`, `renderer` and `live` stay as they are.");
 export const METHODS = {
-  scatter3D: [row("setData · appendData · upsertData", "void", "Replace, add, or add and replace by `id`."), row("patchData · removeData · applyBatch · clear", "void", "Change or remove rows by `id`."), row("select(ids)", "void", "Select rows by `id`, or `null` for none."), ...COMMON],
-  parametricCurve3D: [row("setData · upsertData · removeData · clear", "void", "Replace, add or remove curves."), row("appendData({ id, to })", "void", "Continue a curve up to a larger `t`."), row("select(id)", "void", "Select a whole curve."), ...COMMON],
-  bar3D: [row("setData · appendData · removeData · clear", "void", "A bar with the same `x`, `z` and `series` is replaced."), row("select(keys)", "void", "Select bars by key."), ...COMMON],
+  scatter3D: [row("setData · appendData · upsertData", "void", "Replace, add, or add and replace by `id`."), row("patchData · removeData · applyBatch · clear", "void", "Change or remove rows by `id`."), row("select(ids)", "void", "Select rows by `id`, or `null` for none."), UPDATE, ...COMMON],
+  parametricCurve3D: [row("setData · upsertData · removeData · clear", "void", "Replace, add or remove curves."), row("appendData({ id, to })", "void", "Continue a curve up to a larger `t`."), row("select(id)", "void", "Select a whole curve."), UPDATE, ...COMMON],
+  bar3D: [row("setData · appendData · removeData · clear", "void", "A bar with the same `x`, `z` and `series` is replaced."), row("select(keys)", "void", "Select bars by key."), row("update(patch)", "void", "Change `mode`, `labels`, `domain`, `theme`, `style` or `ariaLabel`."), ...COMMON],
 };
 METHODS.bubble3D = METHODS.line3D = METHODS.scatter3D;
 export const EVENTS = [
