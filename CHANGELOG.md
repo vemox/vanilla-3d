@@ -2,6 +2,19 @@
 
 All notable changes to `@vemox/vanilla-3d`. Generated from `changelog/components` with `node changelog/sync.mjs`.
 
+## 1.0.1 — 2027-01-02
+
+Licensing contact and plans. The library itself is the same as in 1.0.0.
+
+### Changed
+
+- License requests go to vanilla-3d@vemox.de.
+- `COMMERCIAL.md` says that Individual and Team can be paid online where the pricing page offers it.
+
+### Removed
+
+- The Vanilla Complete Bundle. Vanilla 3D is licensed and priced on its own.
+
 ## 1.0.0 — 2027-01-02
 
 **Licensing change.** Vanilla 3D is now source-available: free for noncommercial use, licensed for commercial use. Plots look sharper, smoother and lit, `scatter3D` draws very large typed arrays, and the light can be styled.

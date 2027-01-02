@@ -8,3 +8,6 @@ site/dist/
 Makefile
 
 HANDOFF-TO-DOCS.md
+.env
+.env.*
+!.env.example

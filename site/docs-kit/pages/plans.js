@@ -3,8 +3,7 @@ export const money = (value) => `€${value}`;
 export const priceLine = (one) => (one.price === null ? "Custom pricing" : `${money(one.price)} per year`);
 
 export function offer(pricing, tier) {
-  const id = `${pricing.product}-${tier}`;
-  return { id, tier, title: `${pricing.name}, ${TIERS[tier]}`, price: tier === "enterprise" ? null : pricing[tier], checkout: pricing.checkout?.[id] ?? "" };
+  return { id: `${pricing.product}-${tier}`, tier, title: `${pricing.name}, ${TIERS[tier]}`, price: tier === "enterprise" ? null : pricing[tier] };
 }
 
 export const recommend = (pricing, developers) => offer(pricing, developers > pricing.teamSize ? "enterprise" : developers > 1 ? "team" : "individual");

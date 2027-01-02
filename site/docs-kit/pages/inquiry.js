@@ -1,5 +1,7 @@
 import { select } from "../controls.js";
 import { copyButton, h, icon } from "../dom.js";
+import { checkout } from "../paddle/site.js";
+import { buyAction } from "./buy.js";
 import { TIERS, mailto, message, offer, priceLine } from "./plans.js";
 
 let serial = 0;
@@ -43,7 +45,7 @@ export function openInquiry(pricing, first) {
 }
 
 export function licenseAction(pricing, one, { primary = false, label } = {}) {
-  if (one.checkout.startsWith("https://")) return h("a", { class: "dk-btn", "data-primary": primary, href: one.checkout, rel: "noreferrer" }, `Buy ${TIERS[one.tier]}`);
+  if (checkout.offers(one.tier)) return buyAction(one, { primary, ask: () => openInquiry(pricing, one) });
   const text = label ?? (one.tier === "enterprise" ? "Contact Vemox" : "Request license");
   return h("button", { type: "button", class: "dk-btn", "data-primary": primary, "aria-haspopup": "dialog", "aria-label": `${text}: ${one.title}`, onclick: () => openInquiry(pricing, one) }, text);
 }

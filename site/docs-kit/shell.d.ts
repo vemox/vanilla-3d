@@ -16,7 +16,6 @@ export interface Pricing {
   vendor: { name: string; href: string };
   taxNote: string;
   teamSize: number;
-  checkout: Record<string, string>;
 }
 export interface DocsConfig {
   pricing?: Pricing;

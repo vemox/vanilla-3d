@@ -14,8 +14,4 @@ export const pricing = {
   vendor: { name: "Vemox", href: "https://vemox.de" },
   taxNote: "",
   teamSize: 5,
-  checkout: {
-    "3d-individual": "",
-    "3d-team": "",
-  },
 };

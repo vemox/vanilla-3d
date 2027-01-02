@@ -27,3 +27,5 @@ library on its own or as a competing product without separate permission.
 
 Write to [vanilla-3d@vemox.de](mailto:vanilla-3d@vemox.de) and name the plan and the number of developers. The
 [pricing page](https://vemox.github.io/vanilla-3d/pricing.html) prepares the message for you. Vemox provides the commercial license directly.
+
+Where the pricing page offers online checkout, Individual and Team can also be paid there through Paddle, the merchant of record. Vemox then provides the license.

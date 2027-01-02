@@ -1,6 +1,8 @@
 import { copyButton, h, icon } from "../dom.js";
+import { ONLINE } from "../paddle/config.js";
+import { checkout } from "../paddle/site.js";
 import { licenseAction } from "./inquiry.js";
-import { mailto, money, offer } from "./plans.js";
+import { TIERS, mailto, money, offer } from "./plans.js";
 
 const GUIDE = "#/guides/licensing";
 
@@ -53,8 +55,10 @@ const cases = [
   ["A hobby site that shows advertising", "Ask Vemox", "ask"],
 ];
 
-const questions = (pricing) => {
+const questions = (pricing, online) => {
   const name = pricing.name;
+  const paid = online.map((tier) => TIERS[tier]).join(" and ");
+  const cancel = checkout.portal ? "Manage or cancel the subscription in the customer portal or through the link in your receipt." : "Manage or cancel the subscription through the link in your receipt.";
   return [
     [`Is ${name} open source?`, `No. It is source-available: you can read the source, and noncommercial use is free under ${pricing.license}, which is not an OSI-approved open source license. Commercial use needs a paid license.`],
     ["What counts as commercial use?", "Commercial websites, SaaS platforms, paid applications, commercial software products, internal business applications, freelance and agency client projects and commercial integrations."],
@@ -66,8 +70,8 @@ const questions = (pricing) => {
     ["Does this license cover other Vemox libraries?", `No. A ${name} license covers ${name}. Every library has its own license and its own price.`],
     ["Can I ship the library inside my product?", "Yes. A commercial license permits integration into your end products. Reselling, sublicensing or redistributing the library on its own, or as a competing product, needs separate permission."],
     ["What happens when a subscription ends?", "Updates are included while the subscription is active. This page publishes nothing about the time after it ends, so ask Vemox before you order."],
-    ["Where are the terms for invoices, VAT, refunds and support?", "They are not published on this page. Ask for them in your request; they are agreed with the license."],
-    ["Can I pay online?", "Not yet. You request a license by email and Vemox provides it directly."],
+    ["Where are the terms for invoices, VAT, refunds and support?", online.length ? `${paid} are sold through Paddle, which shows tax and its buyer terms in the checkout and sends the invoice. This page publishes no support or refund terms of ${pricing.vendor.name}, so ask before you order.` : "They are not published on this page. Ask for them in your request; they are agreed with the license."],
+    ["Can I pay online?", online.length ? `Yes, ${paid}, through Paddle, the merchant of record. The subscription renews every year until you cancel. ${pricing.vendor.name} then provides the license by hand. ${cancel}` : "Not yet. You request a license by email and Vemox provides it directly."],
     [`I use a version before ${pricing.since}. Do I have to pay now?`, `No. Versions up to ${pricing.legacy.last} stay under ${pricing.legacy.license}. Updating to ${pricing.since} or later puts your use under the new terms.`],
   ];
 };
@@ -89,6 +93,7 @@ export function pricingPage({ config, content }) {
   const title = h("h1", { class: "dk-title", tabindex: "-1", id: "dk-price-title" }, "Pricing");
   const columns = ["Noncommercial", "Individual", "Team", "Enterprise"];
   const start = content.guides[0] ? `#/guides/${content.guides[0].id}` : "#/";
+  const online = ONLINE.filter((tier) => checkout.offers(tier));
   const node = h("article", { class: "dk-price" },
     notice(pricing),
     h("header", { class: "dk-price__intro" }, title, h("p", { class: "dk-lead" }, `${pricing.name} is free for noncommercial use. Commercial work needs a license from ${pricing.vendor.name}, billed by the year.`)),
@@ -98,17 +103,19 @@ export function pricingPage({ config, content }) {
       h("p", { class: "dk-price__sum" }, h("strong", {}, plan.price), h("span", {}, plan.unit)),
       plan.action,
       h("ul", {}, plan.points.map((point) => h("li", {}, icon("check"), h("span", {}, point))))))),
-      pricing.taxNote ? h("p", { class: "dk-price__fine" }, pricing.taxNote) : null),
+      pricing.taxNote ? h("p", { class: "dk-price__fine" }, pricing.taxNote) : null,
+      online.length ? h("p", { class: "dk-price__fine" }, `Online payment by Paddle, the merchant of record. A subscription renews every year until canceled, and ${pricing.vendor.name} provides the license after the purchase.`) : null),
     band("compare", "Compare licenses", null, h("table", { class: "dk-compare" },
       h("caption", { class: "dk-hidden" }, `${pricing.name} licenses compared`),
       h("thead", {}, h("tr", {}, h("th", { scope: "col" }, h("span", { class: "dk-hidden" }, "Term")), columns.map((name) => h("th", { scope: "col" }, name)))),
       h("tbody", {}, compareRows(pricing).map(([label, ...cells]) => h("tr", {}, h("th", { scope: "row" }, label), cells.map((cell, i) => h("td", { "data-label": columns[i] }, h("span", {}, mark(cell))))))))),
     band("examples", "Which license fits", "Typical cases. The license text decides, so ask when yours is not clear.",
       h("ul", { class: "dk-cases" }, cases.map(([what, plan, kind]) => h("li", {}, h("span", {}, what), h("b", { "data-kind": kind }, plan))))),
-    band("faq", "Questions", null, h("div", { class: "dk-faq" }, questions(pricing).map(([question, answer]) => h("details", {}, h("summary", {}, h("span", {}, question), icon("chevron")), h("p", {}, answer))))),
+    band("faq", "Questions", null, h("div", { class: "dk-faq" }, questions(pricing, online).map(([question, answer]) => h("details", {}, h("summary", {}, h("span", {}, question), icon("chevron")), h("p", {}, answer))))),
     band("contact", "Talk to Vemox", `${pricing.vendor.name} provides every commercial license and answers licensing questions.`, h("div", { class: "dk-contact" },
       h("p", {}, h("a", { href: mailto(pricing.contact, `Licensing question: ${pricing.name}`) }, pricing.contact), copyButton(() => pricing.contact, { name: "email address" })),
       h("ul", {}, [["Commercial license summary", pricing.termsUrl], ["License text", pricing.licenseUrl], ["About PolyForm Noncommercial", "https://polyformproject.org/licenses/noncommercial/1.0.0"], [pricing.vendor.name, pricing.vendor.href]].map(([label, href]) => h("li", {}, h("a", { class: "dk-btn", href, rel: "noreferrer" }, label)))),
+      checkout.portal ? h("a", { class: "dk-btn", href: checkout.portal, rel: "noreferrer" }, "Manage subscription") : null,
       h("a", { class: "dk-btn", "data-quiet": true, href: GUIDE }, "Licensing guide"))));
   return { node, title: "Pricing", side: false, outline: [], heading: title };
 }
