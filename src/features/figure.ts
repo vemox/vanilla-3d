@@ -2,6 +2,7 @@ import type { CameraState } from "../core/camera.ts";
 import { V3DError } from "../core/errors.ts";
 import { mat4, project, type Vec3 } from "../core/math.ts";
 import { Draw, fade, mix, type Vec } from "../geometry/draw.ts";
+import { smoothNormals } from "../geometry/normals.ts";
 import { canvasRenderer } from "../render/canvas2d/renderer.ts";
 import { DOT_STRIDE, markLayer, SEGMENT_STRIDE, TRIANGLE_STRIDE, type MarkBuffers } from "../render/marks.ts";
 import type { Layer, Scene } from "../render/scene.ts";
@@ -96,7 +97,7 @@ export function figure<R extends object, D, O extends FigureOptions<D>>(
   const buffers: MarkBuffers = {
     triangles: new Float32Array(0), opaque: 0, segments: new Float32Array(0), dots: new Float32Array(0), version: 0, dpr: 1,
   };
-  const marks = markLayer(buffers, () => view.style.ambient);
+  const marks = markLayer(buffers);
   const extra = spec.layer?.(() => [...rows.values()], opts);
   const scene: Scene = {
     width: 0, height: 0, matrix, background: view.style.background, lines: [], layers: extra ? [extra, marks] : [marks],
@@ -217,6 +218,7 @@ export function figure<R extends object, D, O extends FigureOptions<D>>(
         at += TRIANGLE_STRIDE;
       }
     }
+    smoothNormals(triangles, TRIANGLE_STRIDE, 7, 8);
     const segments = new Float32Array(draw.segments.length * SEGMENT_STRIDE);
     draw.segments.forEach((s, i) => {
       const from = place(s.from), to = place(s.to);
@@ -357,6 +359,7 @@ export function figure<R extends object, D, O extends FigureOptions<D>>(
       scene.width = view.width;
       scene.height = view.height;
       scene.background = view.style.background;
+      scene.look = view.style;
       view.renderer.render(scene);
       place();
       texts.show(boxes);

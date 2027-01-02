@@ -162,6 +162,7 @@ export function contour3D(container: HTMLElement, options: Contour3DOptions = {}
     scene.width = view.width;
     scene.height = view.height;
     scene.background = style.background;
+    scene.look = style;
     view.renderer.render(scene);
     frame.drawLabels(matrix);
     if (opts.color !== "solid" && extent) {

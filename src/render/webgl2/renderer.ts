@@ -1,6 +1,8 @@
 import { linear, type Rgba } from "../../core/theme.ts";
 import type { PointStore } from "../../core/store.ts";
 import type { Renderer, Scene } from "../scene.ts";
+import { FLAT, floor, FLOOR_SHADERS, type Floor } from "./floor.ts";
+import { PLAIN, setLight } from "./light.ts";
 import { COPY_FS, COPY_VS, LINE_FS, LINE_VS, POINT_FS, POINT_VS } from "./shaders.ts";
 
 interface Program {
@@ -37,6 +39,8 @@ class Gpu {
   readonly lines: Program;
   readonly copy: Program;
   readonly quad: WebGLBuffer;
+  readonly floor: Floor;
+  readonly limit: number;
   private msaa: WebGLFramebuffer;
   private resolve: WebGLFramebuffer;
   private color: WebGLRenderbuffer;
@@ -60,6 +64,8 @@ class Gpu {
     this.color = gl.createRenderbuffer();
     this.depth = gl.createRenderbuffer();
     this.samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES) as number);
+    this.limit = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) as number;
+    this.floor = floor(gl, compile(gl, ...FLOOR_SHADERS).handle);
   }
 
   /** The target only grows, so plots of different sizes do not reallocate it every frame. */
@@ -79,6 +85,9 @@ class Gpu {
       this.texture = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, this.texture);
       gl.texStorage2D(gl.TEXTURE_2D, 1, gl.SRGB8_ALPHA8, this.width, this.height);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.resolve);
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.texture, 0);
     }
@@ -86,18 +95,19 @@ class Gpu {
   }
 
   /** Resolve the samples and write sRGB into the canvas, with its top-left corner as origin. */
-  present(width: number, height: number): void {
+  present(width: number, height: number, wide: number, tall: number): void {
     const gl = this.gl;
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.msaa);
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.resolve);
-    gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    gl.blitFramebuffer(0, 0, wide, tall, 0, 0, wide, tall, gl.COLOR_BUFFER_BIT, gl.NEAREST);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     const y = gl.drawingBufferHeight - height;
     gl.viewport(0, y, width, height);
     gl.disable(gl.BLEND);
     gl.disable(gl.DEPTH_TEST);
     gl.useProgram(this.copy.handle);
-    gl.uniform2i(this.copy.u("offset"), 0, y);
+    gl.uniform2f(this.copy.u("offset"), 0, y);
+    gl.uniform2f(this.copy.u("ratio"), wide / width / this.width, tall / height / this.height);
     gl.bindTexture(gl.TEXTURE_2D, this.texture);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
@@ -173,19 +183,43 @@ class Buffers {
   draw(scene: Scene): void {
     const gl = this.gpu.gl;
     const { width, height } = scene;
+    const heavy = (scene.points?.used ?? 0) > MANY || scene.layers?.some((layer) => layer.heavy);
+    const samples = heavy ? 1 : Math.max(1, Math.min(2, Math.sqrt(PIXELS / (width * height)), this.gpu.limit / Math.max(width, height)));
+    const wide = Math.round(width * samples), tall = Math.round(height * samples);
+    const look = scene.look ?? PLAIN;
     if (scene.points) this.sync(scene.points);
-    this.gpu.target(width, height);
-    gl.viewport(0, 0, width, height);
-    gl.scissor(0, 0, width, height);
+    this.gpu.target(wide, tall);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    const glow = !heavy && look["floor-glow"] > 0;
+    if (glow) {
+      const size = this.gpu.floor.size;
+      const below: Scene = { ...scene, matrix: FLAT, width: size * 2, height: size * 2, samples: 0.5, rings: [] };
+      this.gpu.floor.capture(() => this.content(below));
+    }
+    this.gpu.target(wide, tall);
+    gl.viewport(0, 0, wide, tall);
+    gl.scissor(0, 0, wide, tall);
     gl.enable(gl.SCISSOR_TEST);
     gl.depthMask(true);
     const bg = scene.background;
     gl.clearColor(linear(bg[0]), linear(bg[1]), linear(bg[2]), 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
+    if (glow) this.gpu.floor.paint(scene.matrix, look["floor-glow"], bg[0] + bg[1] + bg[2] > 1.5);
+    this.content({ ...scene, samples });
+    gl.disable(gl.SCISSOR_TEST);
+    gl.bindVertexArray(null);
+    this.gpu.present(width, height, wide, tall);
+  }
+
+  private content(scene: Scene): void {
+    const gl = this.gpu.gl;
+    const { width, height } = scene;
+    const look = scene.look ?? PLAIN;
+    const bg = scene.background;
+    const flat = scene.matrix === FLAT;
 
     const lines = this.gpu.lines;
     gl.useProgram(lines.handle);
@@ -196,6 +230,7 @@ class Buffers {
     for (const set of scene.lines) {
       if (set.width <= 0 || !set.data.length) continue;
       used.add(set.data);
+      if (flat && !set.solid) continue;
       let buffer = this.lineBuffers.get(set.data);
       if (!buffer) {
         this.lineBuffers.set(set.data, (buffer = gl.createBuffer()));
@@ -227,7 +262,7 @@ class Buffers {
       layer.gl(gl, scene);
     }
 
-    if (!scene.points) return this.finish(width, height);
+    if (!scene.points) return;
     const points = this.gpu.points;
     gl.useProgram(points.handle);
     gl.bindVertexArray(this.vao);
@@ -242,6 +277,7 @@ class Buffers {
     gl.uniform1i(points.u("ring"), 0);
     gl.uniform1f(points.u("rim"), scene.rim);
     gl.uniform3f(points.u("rimColor"), linear(bg[0]), linear(bg[1]), linear(bg[2]));
+    setLight(gl, points.handle, scene.matrix, look);
     if (scene.points.used) {
       for (let pass = 0; pass < 2; pass++) {
         gl.uniform1i(points.u("pass"), pass);
@@ -260,14 +296,6 @@ class Buffers {
       }
       this.pointTo(0);
     }
-    this.finish(width, height);
-  }
-
-  private finish(width: number, height: number): void {
-    const gl = this.gpu.gl;
-    gl.disable(gl.SCISSOR_TEST);
-    gl.bindVertexArray(null);
-    this.gpu.present(width, height);
   }
 
   private pointTo(slot: number): void {
@@ -287,6 +315,9 @@ class Buffers {
     gl.deleteVertexArray(this.lineVao);
   }
 }
+
+const PIXELS = 3_500_000;
+const MANY = 200_000;
 
 const toLinear = (c: Rgba): Rgba => [linear(c[0]), linear(c[1]), linear(c[2]), c[3]];
 

@@ -3,6 +3,8 @@ import { project, type Vec3 } from "../core/math.ts";
 import { css, linear, type Rgba } from "../core/theme.ts";
 import { VERTEX, type Mesh } from "../geometry/grid.ts";
 import type { Layer } from "./scene.ts";
+import { LIGHT_GLSL, setLight } from "./webgl2/light.ts";
+import { refine } from "../geometry/refine.ts";
 
 export interface SurfaceState {
   mesh: Mesh;
@@ -34,7 +36,9 @@ uniform mat4 matrix;
 out vec3 n;
 out vec2 uv;
 out float height;
+out vec3 world;
 void main() {
+  world = position;
   n = normal;
   uv = cell;
   height = position.y;
@@ -48,22 +52,23 @@ precision highp int;
 in vec3 n;
 in vec2 uv;
 in float height;
-uniform vec3 low, mid, high, solid, light;
+in vec3 world;
+uniform vec3 low, mid, high, solid;
 uniform vec4 wire;
 uniform vec2 ramp;
-uniform float ambient, wireWidth;
+uniform float wireWidth;
 uniform int fill;
 out vec4 outColor;
 vec3 toLinear(vec3 c) {
   return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
 }
+${LIGHT_GLSL}
 void main() {
   float t = clamp((height - ramp.x) / max(ramp.y - ramp.x, 1e-6), 0.0, 1.0);
   vec3 base = t < 0.5 ? mix(low, mid, t * 2.0) : mix(mid, high, t * 2.0 - 1.0);
   if (fill == 1) base = solid;
   if (fill == 2) base = mod(floor(uv.x) + floor(uv.y), 2.0) < 0.5 ? solid : mid;
-  float shade = ambient + (1.0 - ambient) * abs(dot(normalize(n), normalize(light)));
-  vec3 color = toLinear(base) * shade;
+  vec3 color = shaded(toLinear(base), n, world);
   // Distance to the nearest cell border in pixels; drawn in the surface itself, so nothing z-fights.
   vec2 d = abs(fract(uv + 0.5) - 0.5) / max(fwidth(uv), vec2(1e-6));
   float line = clamp(wireWidth * 0.5 - min(d.x, d.y) + 0.5, 0.0, 1.0) * wire.a;
@@ -77,6 +82,7 @@ export function surfaceLayer(state: SurfaceState): Layer {
   let vertices: WebGLBuffer;
   let indices: WebGLBuffer;
   let uploaded = -1;
+  let count = 0;
 
   const setup = (context: WebGL2RenderingContext): void => {
     gl = context;
@@ -114,21 +120,22 @@ export function surfaceLayer(state: SurfaceState): Layer {
       if (uploaded !== state.version) {
         uploaded = state.version;
         g.bindBuffer(g.ARRAY_BUFFER, vertices);
-        g.bufferData(g.ARRAY_BUFFER, state.mesh.vertices, g.DYNAMIC_DRAW);
-        g.bufferData(g.ELEMENT_ARRAY_BUFFER, state.mesh.indices, g.DYNAMIC_DRAW);
+        const fine = refine(state.mesh);
+        count = fine.indices.length;
+        g.bufferData(g.ARRAY_BUFFER, fine.vertices, g.DYNAMIC_DRAW);
+        g.bufferData(g.ELEMENT_ARRAY_BUFFER, fine.indices, g.DYNAMIC_DRAW);
       }
       g.uniformMatrix4fv(u("matrix"), false, scene.matrix);
       g.uniform3f(u("low"), state.low[0], state.low[1], state.low[2]);
       g.uniform3f(u("mid"), state.mid[0], state.mid[1], state.mid[2]);
       g.uniform3f(u("high"), state.high[0], state.high[1], state.high[2]);
       g.uniform3f(u("solid"), state.solid[0], state.solid[1], state.solid[2]);
-      g.uniform3f(u("light"), ...LIGHT);
+      setLight(g, program!, scene.matrix, { "floor-glow": 0, gloss: (scene.look?.gloss ?? 0) * 0.22, ambient: state.ambient });
       g.uniform4f(u("wire"), ...state.wire);
       g.uniform2f(u("ramp"), ...state.ramp);
-      g.uniform1f(u("ambient"), state.ambient);
-      g.uniform1f(u("wireWidth"), state.wireWidth);
+      g.uniform1f(u("wireWidth"), state.wireWidth * (scene.samples ?? 1));
       g.uniform1i(u("fill"), state.fill === "colormap" ? 0 : state.fill === "solid" ? 1 : 2);
-      g.drawElements(g.TRIANGLES, state.mesh.indices.length, g.UNSIGNED_INT, 0);
+      g.drawElements(g.TRIANGLES, count, g.UNSIGNED_INT, 0);
       g.bindVertexArray(null);
     },
     canvas(ctx, scene) {

@@ -33,6 +33,8 @@ Colour defaults are listed as dark / light / high contrast.
 | `--v3d-bubble-outline-width` | length | `1` | 0 – 8 |  | Gap in the background colour around a bubble |
 | `--v3d-bar-ratio` | number | `0.7` | 0.05 – 1 | `--charts-bar-ratio` | Share of its slot that a bar fills |
 | `--v3d-ambient` | number | `0.55` | 0 – 1 |  | Light on faces turned away from the light; 1 is flat colour |
+| `--v3d-gloss` | number | `0.5` | 0 – 1 |  | Strength of highlights on lit shapes; 0 is matte |
+| `--v3d-floor-glow` | number | `0.6` | 0 – 1 |  | Soft shadow or coloured light that the data casts on the floor; 0 is none |
 | `--v3d-update-duration` | time | `300` | 0 – 5000 | `--charts-update-duration` | Length of data transitions, such as `300ms` |
 | `--v3d-colormap-low` | color | `#440154` / `#440154` / `#440154` |  | `--charts-heat-low` | Colour of the lowest value (the default stops are viridis-like and colour-blind safe) |
 | `--v3d-colormap-mid` | color | `#21918c` / `#21918c` / `#21918c` |  | `--charts-heat-mid` | Colour of the middle value |

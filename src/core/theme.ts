@@ -30,7 +30,7 @@ export type ColorName =
   | "background" | "foreground" | "muted-color" | `series-${Series}` | "axis-color" | "grid-color"
   | "hover-color" | "selection-color" | "tooltip-background" | "tooltip-color" | "tooltip-border-color" | "border-color" | "colormap-low" | "colormap-mid" | "colormap-high" | "wireframe-color";
 export type NumberName =
-  | "font-size" | "font-weight" | "axis-width" | "grid-width" | "point-size" | "bar-ratio" | "ambient" | "update-duration" | "line-width" | "bubble-max-size" | "bubble-outline-width" | "selection-ring-width" | "dim-opacity"
+  | "font-size" | "font-weight" | "axis-width" | "grid-width" | "point-size" | "bar-ratio" | "ambient" | "gloss" | "floor-glow" | "update-duration" | "line-width" | "bubble-max-size" | "bubble-outline-width" | "selection-ring-width" | "dim-opacity"
   | "tooltip-radius" | "tooltip-padding" | "tooltip-max-width" | "tooltip-z-index" | "border-radius" | "plot-height"
   | "camera-azimuth" | "camera-elevation" | "camera-fov";
 export type VarName = ColorName | NumberName | "font-family";
@@ -64,6 +64,8 @@ export const VARS: Record<VarName, VarSpec> = {
   "bubble-outline-width": num("length", 1, 0, 8, "Gap in the background colour around a bubble"),
   "bar-ratio": num("number", 0.7, 0.05, 1, "Share of its slot that a bar fills", "bar-ratio"),
   ambient: num("number", 0.55, 0, 1, "Light on faces turned away from the light; 1 is flat colour"),
+  gloss: num("number", 0.5, 0, 1, "Strength of highlights on lit shapes; 0 is matte"),
+  "floor-glow": num("number", 0.6, 0, 1, "Soft shadow or coloured light that the data casts on the floor; 0 is none"),
   "update-duration": num("time", 300, 0, 5000, "Length of data transitions, such as `300ms`", "update-duration"),
   "colormap-low": color("#440154", "#440154", "#440154", "Colour of the lowest value (the default stops are viridis-like and colour-blind safe)", "heat-low"),
   "colormap-mid": color("#21918c", "#21918c", "#21918c", "Colour of the middle value", "heat-mid"),

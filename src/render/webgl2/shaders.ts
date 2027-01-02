@@ -1,3 +1,5 @@
+import { SPHERE_GLSL } from "./light.ts";
+
 export const POINT_VS: string = `#version 300 es
 layout(location=0) in vec2 corner;
 layout(location=1) in vec3 position;
@@ -34,14 +36,17 @@ uniform int pass, ring;
 uniform float ringWidth, rim;
 uniform vec3 rimColor;
 out vec4 outColor;
+${SPHERE_GLSL}
 void main() {
   float d = length(uv);
-  float coverage = clamp(radius - d + 0.5, 0.0, 1.0);
-  if (ring == 1) coverage *= clamp(d - (radius - ringWidth) + 0.5, 0.0, 1.0);
+  float px = max(fwidth(d), 1e-4);
+  float coverage = clamp((radius - d) / px + 0.5, 0.0, 1.0);
+  if (ring == 1) coverage *= clamp((d - (radius - ringWidth)) / px + 0.5, 0.0, 1.0);
   float alpha = coverage * color.a;
   if (alpha <= 0.0 || (ring == 0 && (pass == 0) != (alpha >= 1.0))) discard;
-  float edge = ring == 0 && rim > 0.0 && radius > rim * 4.0 ? clamp(d - (radius - rim) + 0.5, 0.0, 1.0) : 0.0;
-  outColor = vec4(mix(color.rgb, rimColor, edge) * alpha, alpha);
+  float edge = ring == 0 && rim > 0.0 && radius > rim * 4.0 ? clamp((d - (radius - rim)) / px + 0.5, 0.0, 1.0) : 0.0;
+  vec3 body = ring == 0 ? sphered(color.rgb, uv / max(radius - (edge > 0.0 ? rim : 0.0), 1.0)) : color.rgb;
+  outColor = vec4(mix(body, rimColor, edge) * alpha, alpha);
 }`;
 
 export const LINE_VS: string = `#version 300 es
@@ -78,7 +83,8 @@ uniform vec4 color;
 out vec4 outColor;
 void main() {
   float past = max(max(-along, along - len), 0.0) * cap;
-  float alpha = clamp(width * 0.5 - length(vec2(past, across)) + 0.5, 0.0, 1.0) * color.a;
+  float gap = width * 0.5 - length(vec2(past, across));
+  float alpha = clamp(gap / max(fwidth(gap), 1e-4) + 0.5, 0.0, 1.0) * color.a;
   // Solid lines: pass 0 writes the core with depth, pass 1 the rim without.
   if (alpha <= 0.0 || (cap > 0.0 && (pass == 0) != (alpha >= 1.0))) discard;
   outColor = vec4(color.rgb * alpha, alpha);
@@ -89,13 +95,13 @@ void main() {
   gl_Position = vec4(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0, 0.0, 1.0);
 }`;
 
-/** Linear to sRGB. The source texture is sRGB, so sampling returns linear values. */
+/** Linear to sRGB. The source texture is sRGB, so sampling returns linear values and filters in linear light. */
 export const COPY_FS: string = `#version 300 es
 precision highp float;
 uniform sampler2D source;
-uniform ivec2 offset;
+uniform vec2 offset, ratio;
 out vec4 outColor;
 void main() {
-  vec3 c = texelFetch(source, ivec2(gl_FragCoord.xy) - offset, 0).rgb;
+  vec3 c = textureLod(source, (gl_FragCoord.xy - offset) * ratio, 0.0).rgb;
   outColor = vec4(mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c)), 1.0);
 }`;

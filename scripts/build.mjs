@@ -64,6 +64,10 @@ write("jsr.json", JSON.stringify({
 rmSync(at("dist"), { recursive: true, force: true });
 const tsc = createRequire(import.meta.url).resolve("typescript/bin/tsc");
 execFileSync(process.execPath, [tsc, "-p", at("tsconfig.json")], { stdio: "inherit" });
+for (const file of readdirSync(at("dist"), { recursive: true }).filter((f) => f.endsWith(".js"))) {
+  const code = readFileSync(at(`dist/${file}`), "utf8");
+  writeFileSync(at(`dist/${file}`), code.replace(/^[ \t]*\/\*[\s\S]*?\*\/[ \t]*\r?\n|^[ \t]*\/\/.*\r?\n|^[ \t]+/gm, ""));
+}
 copyFileSync(at("src/style.css"), at("dist/style.css"));
 writeFileSync(at("dist/style.css.d.ts"), "export {};\n");
 

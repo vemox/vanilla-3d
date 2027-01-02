@@ -120,7 +120,7 @@ const red = "(r, g, b) => r > 200 && g < 40 && b < 40";
 await check("bubble area follows value, bad values are skipped, a new maximum rescales", `
   const count = ${count};
   const { plot } = await mountAs("bubble3D", { data: [{ id: "a", x: 1, y: 1, z: 1, value: 100 }, { x: 0, y: 0, z: 0, value: -1 }, { x: 0, y: 0, z: 0 }],
-    domain: { x: [0, 2], y: [0, 2], z: [0, 2] }, style: { "series-1": "red", background: "black", "bubble-max-size": 60, "bubble-outline-width": 0 } });
+    domain: { x: [0, 2], y: [0, 2], z: [0, 2] }, style: { "series-1": "red", background: "black", "bubble-max-size": 60, "bubble-outline-width": 0, ambient: 1, "floor-glow": 0 } });
   await frames();
   const big = await count(plot, ${red});
   plot.appendData({ id: "b", x: 0, y: 2, z: 0, series: 1, value: 400 }); await frames();
@@ -128,6 +128,17 @@ await check("bubble area follows value, bad values are skipped, a new maximum re
   const d = plot.getDiagnostics(); plot.destroy();
   const ratio = big / small;
   return (d.skippedRows === 2 && Math.abs(big - Math.PI * 900) < 200 && ratio > 3.4 && ratio < 4.6) || { big, small, skipped: d.skippedRows };`);
+
+await check("a lit bubble keeps its area and gets a highlight and a shaded side", `
+  const count = ${count};
+  const { plot } = await mountAs("bubble3D", { data: [{ id: "a", x: 1, y: 1, z: 1, value: 100 }], domain: { x: [0, 2], y: [0, 2], z: [0, 2] },
+    style: { "series-1": "red", background: "black", "bubble-max-size": 60, "bubble-outline-width": 0, "floor-glow": 0, "axis-width": 0, "grid-width": 0 } });
+  await frames();
+  const all = await count(plot, (r) => r > 60);
+  const light = await count(plot, (r, g) => r > 200 && g > 90);
+  const shade = await count(plot, (r, g) => r > 60 && r < 215 && g < 60);
+  plot.destroy();
+  return (Math.abs(all - Math.PI * 900) < 200 && light > 20 && shade > 200) || { all, light, shade };`);
 
 await check("a line joins the rows of a series in both renderers and follows upserts", `
   const count = ${count};

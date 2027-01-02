@@ -51,6 +51,7 @@ export function sector(
 }
 
 export function tube(draw: Draw, path: readonly Vec[], radius: number | ((i: number) => number), color: Rgba | ((i: number) => Rgba), item = -1, sides = 10): void {
+  sides = Math.max(sides, 14);
   const r = typeof radius === "function" ? radius : () => radius;
   const c = typeof color === "function" ? color : () => color;
   const rings = path.map((p, i) => {
@@ -69,6 +70,7 @@ export function tube(draw: Draw, path: readonly Vec[], radius: number | ((i: num
 }
 
 export function cone(draw: Draw, base: Vec, tip: Vec, radius: number, color: Rgba, item = -1, sides = 12): void {
+  sides = Math.max(sides, 20);
   const [u, v] = frameOf(sub(tip, base));
   const at = (k: number): Vec => {
     const a = (k / sides) * TAU;
@@ -82,11 +84,12 @@ export function cone(draw: Draw, base: Vec, tip: Vec, radius: number, color: Rgb
 
 export function arrow(draw: Draw, from: Vec, to: Vec, radius: number, color: Rgba, item = -1): void {
   const neck = lerp(from, to, 0.72);
-  tube(draw, [from, neck], radius * 0.4, color, item, 8);
-  cone(draw, neck, to, radius, color, item, 10);
+  tube(draw, [from, neck], radius * 0.4, color, item);
+  cone(draw, neck, to, radius, color, item);
 }
 
 export function ellipsoid(draw: Draw, center: Vec, axes: readonly [Vec, Vec, Vec], color: Rgba, item = -1, detail = 16): void {
+  detail = Math.max(detail, 12);
   const at = (i: number, j: number): Vec => {
     const theta = (i / detail) * Math.PI, phi = (j / detail) * TAU;
     const n: Vec = [Math.sin(theta) * Math.cos(phi), Math.cos(theta), Math.sin(theta) * Math.sin(phi)];

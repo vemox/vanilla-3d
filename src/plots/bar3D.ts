@@ -233,6 +233,7 @@ export function bar3D(container: HTMLElement, options: Bar3DOptions = {}): Bar3D
     scene.width = view.width;
     scene.height = view.height;
     scene.background = style.background;
+    scene.look = style;
     scene.palette = Array.from({ length: 12 }, (_, i) => style[`series-${i + 1}` as "series-1"]);
     state.progress = progressNow();
     state.ambient = style.ambient;
