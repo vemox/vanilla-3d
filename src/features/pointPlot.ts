@@ -1,11 +1,13 @@
 import type { CameraState } from "../core/camera.ts";
+import { Cloud, type PointArrays } from "../core/cloud.ts";
+import { V3DError } from "../core/errors.ts";
 import { Emitter } from "../core/events.ts";
 import { Feed, type FeedStats } from "../core/feed.ts";
 import { mat4, project, type Vec3 } from "../core/math.ts";
 import type { Overflow } from "../core/queue.ts";
 import { eachRow, type PointInput } from "../core/rows.ts";
 import { ALIVE, HOVERED, PointStore, SELECTED, type PointRow, type RowId } from "../core/store.ts";
-import type { Style } from "../core/theme.ts";
+import { css, type Style } from "../core/theme.ts";
 import { mountView, type ViewOptions } from "../core/view.ts";
 import { a11y } from "../features/a11y.ts";
 import { cartesian, type FixedDomains } from "../features/cartesian.ts";
@@ -16,7 +18,7 @@ import { canvasRenderer } from "../render/canvas2d/renderer.ts";
 import type { Renderer, Scene } from "../render/scene.ts";
 import { webglRenderer } from "../render/webgl2/renderer.ts";
 
-export type { CameraState, PointInput, PointRow, RowId };
+export type { CameraState, PointArrays, PointInput, PointRow, RowId };
 
 export interface PointPlotOptions extends ViewOptions {
   data?: PointInput;
@@ -51,6 +53,8 @@ export interface PointKind {
   rim?(style: Style): number;
   /** Shows the raw value in tooltip and table under this name. */
   value?: string;
+  /** This plot draws very large typed arrays. */
+  arrays?: boolean;
 }
 
 export interface PickedPoint {
@@ -92,6 +96,14 @@ export type BatchOp =
   | { op: "append" | "upsert"; rows: PointInput }
   | { op: "patch"; changes: readonly Patch[] }
   | { op: "remove"; ids: readonly RowId[] };
+
+export interface ArrayPlotHandle extends PointPlotHandle {
+  /**
+   * Draw very large data from typed arrays, up to hundreds of millions of points. The arrays are
+   * kept, not copied. While the camera moves a sample is drawn; the rest follows when it rests.
+   */
+  setArrays(arrays: PointArrays): void;
+}
 
 export interface PointPlotHandle {
   setData(data: PointInput): void;
@@ -137,7 +149,7 @@ function merge(into: Queued, next: Queued): Queued | null {
   return { kind: "add", count: n, row: { ...a, x: mean(a.x, b.x), y: mean(a.y, b.y), z: mean(a.z, b.z) } };
 }
 
-export function pointPlot(container: HTMLElement, options: PointPlotOptions, kind: PointKind): PointPlotHandle {
+export function pointPlot(container: HTMLElement, options: PointPlotOptions, kind: PointKind): ArrayPlotHandle {
   const opts: PointPlotOptions = { ...options };
   const events = new Emitter<PointPlotEvents>();
   const live = options.live ?? {};
@@ -167,6 +179,8 @@ export function pointPlot(container: HTMLElement, options: PointPlotOptions, kin
   /** The style that sizes and lines were built for; null after new data. */
   let built: Style | null = null;
   const selected = new Set<number>();
+  let cloud: Cloud | null = null;
+  let ring: HTMLSpanElement | null = null;
   const matrix = mat4();
   const projected: Vec3 = [0, 0, 0];
   const scene: Scene = {
@@ -204,6 +218,10 @@ export function pointPlot(container: HTMLElement, options: PointPlotOptions, kin
     );
   };
 
+  const rowsOnly = (): void => {
+    if (cloud) throw new V3DError("invalid-input", "this plot shows typed arrays. Call setArrays with the new arrays");
+  };
+
   const apply = (entry: Queued): void => {
     if (entry.kind === "add") add(entry.row);
     else if (entry.kind === "upsert") {
@@ -227,6 +245,7 @@ export function pointPlot(container: HTMLElement, options: PointPlotOptions, kin
 
   /** A new snapshot. Selection survives it by ID. */
   const reset = (rows: PointRow[]): void => {
+    cloud = null;
     const keep = [...selected].map((s) => store.ids[s]).filter((id) => id !== undefined);
     store.clear();
     selected.clear();
@@ -248,13 +267,22 @@ export function pointPlot(container: HTMLElement, options: PointPlotOptions, kin
     built = null;
     frame.changed();
     invalidate();
-    events.emit("datacommit", { rows: done.rows, total: store.alive });
+    events.emit("datacommit", { rows: done.rows, total: total() });
     if (done.overflow) events.emit("overflow", done.overflow);
     table?.refresh();
-    table?.announce(`${store.alive} points`);
+    table?.announce(`${total()} points`);
   };
 
-  const point = (slot: number): PickedPoint => ({
+  const total = (): number => cloud?.count ?? store.alive;
+
+  const point = (slot: number): PickedPoint => cloud ? {
+    index: slot,
+    id: undefined,
+    x: cloud.arrays.x[slot]!,
+    y: cloud.arrays.y[slot]!,
+    z: cloud.arrays.z[slot]!,
+    series: seriesNames[cloud.arrays.series?.[slot] ?? 0] ?? String(cloud.arrays.series?.[slot] ?? 0),
+  } : {
     index: slot,
     id: store.ids[slot],
     x: store.values[slot * 3]!,
@@ -262,37 +290,47 @@ export function pointPlot(container: HTMLElement, options: PointPlotOptions, kin
     z: store.values[slot * 3 + 2]!,
     series: seriesNames[store.meta[slot * 2]!] ?? String(store.meta[slot * 2]),
     ...(kind.value ? { value: store.weights[slot]! } : {}),
-  });
+  };
+
+  const coordinate = (slot: number, axis: number): number =>
+    cloud
+      ? (axis === 0 ? cloud.arrays.x : axis === 1 ? cloud.arrays.y : cloud.arrays.z)[slot]!
+      : store.positions[slot * 3 + axis]!;
 
   const screen = (slot: number): boolean =>
     project(
       projected, matrix,
-      (store.positions[slot * 3]! - scene.center[0]) * scene.scale[0],
-      (store.positions[slot * 3 + 1]! - scene.center[1]) * scene.scale[1],
-      (store.positions[slot * 3 + 2]! - scene.center[2]) * scene.scale[2],
+      (coordinate(slot, 0) - scene.center[0]) * scene.scale[0],
+      (coordinate(slot, 1) - scene.center[1]) * scene.scale[1],
+      (coordinate(slot, 2) - scene.center[2]) * scene.scale[2],
       view.width / view.dpr, view.height / view.dpr,
     );
 
   /** Nearest point under the pointer, front-most first. Linear in the number of points. */
   const pick = ([px, py]: [number, number]): number => {
     let best = -1, depth = Infinity;
-    for (let s = 0; s < store.used; s++) {
-      if (!(store.meta[s * 2 + 1]! & ALIVE) || !screen(s)) continue;
-      const reach = (view.style["point-size"] * store.sizes[s]!) / 2 + 3;
+    const test = (s: number, reach: number): void => {
+      if (!screen(s)) return;
       const dx = projected[0] - px, dy = projected[1] - py;
       if (dx * dx + dy * dy <= reach * reach && projected[2] < depth) {
         best = s;
         depth = projected[2];
       }
-    }
+    };
+    if (cloud) {
+      const reach = view.style["cloud-point-size"] / 2 + 3;
+      cloud.sample((row) => test(row, reach));
+    } else
+      for (let s = 0; s < store.used; s++)
+        if (store.meta[s * 2 + 1]! & ALIVE) test(s, (view.style["point-size"] * store.sizes[s]!) / 2 + 3);
     return best;
   };
 
   const setHover = (slot: number): void => {
     if (slot === hovered) return;
-    if (hovered >= 0) store.setFlag(hovered, HOVERED, false);
+    if (!cloud && hovered >= 0) store.setFlag(hovered, HOVERED, false);
     hovered = slot;
-    if (slot >= 0) store.setFlag(slot, HOVERED, true);
+    if (!cloud && slot >= 0) store.setFlag(slot, HOVERED, true);
     events.emit("hover", slot < 0 ? null : point(slot));
   };
 
@@ -331,10 +369,10 @@ export function pointPlot(container: HTMLElement, options: PointPlotOptions, kin
       linesKey = "";
       kind.resize?.(store, style);
     }
-    const domains = frame.domains(() => store.bounds(), opts.domain);
+    const domains = frame.domains(() => (cloud ? cloud.bounds : store.bounds()), opts.domain);
     for (let a = 0; a < 3; a++) {
       const [d0, d1] = domains[a]!;
-      scene.center[a] = (d0 + d1) / 2 - store.origin[a]!;
+      scene.center[a] = (d0 + d1) / 2 - (cloud ? 0 : store.origin[a]!);
       scene.scale[a] = 2 / (d1 - d0 || 1);
     }
     view.updateMatrix(matrix);
@@ -362,14 +400,51 @@ export function pointPlot(container: HTMLElement, options: PointPlotOptions, kin
     scene.dim = selected.size ? style["dim-opacity"] : 1;
     scene.rim = (kind.rim?.(style) ?? 0) * dpr;
     scene.ringWidth = style["selection-ring-width"] * dpr;
+    scene.points = cloud ? undefined : store;
+    scene.cloud = cloud
+      ? {
+        data: cloud,
+        size: style["cloud-point-size"] * dpr,
+        fog: style["cloud-fog"],
+        shade: style["cloud-depth-shade"],
+        ramp: cloud.arrays.series || style["cloud-color"] === "series"
+          ? null
+          : [style["colormap-low"], style["colormap-mid"], style["colormap-high"]],
+      }
+      : undefined;
     // Rings are one draw each, so only the first few hundred selected points get one.
     scene.rings = [...selected].slice(0, 256).map((slot) => ({ slot, color: style["selection-color"] }));
-    if (hovered >= 0 && store.isAlive(hovered)) scene.rings.push({ slot: hovered, color: style["hover-color"] });
+    if (hovered >= 0 && shows(hovered)) scene.rings.push({ slot: hovered, color: style["hover-color"] });
     view.renderer.render(scene);
     frame.drawLabels(matrix);
-    if (pointer && hovered >= 0 && store.isAlive(hovered)) tip.show(describe(point(hovered)), pointer[0], pointer[1]);
+    mark();
+    if (pointer && hovered >= 0 && shows(hovered)) tip.show(describe(point(hovered)), pointer[0], pointer[1]);
     else tip.hide();
+    if (cloud?.busy) view.invalidate();
   };
+
+  const shows = (slot: number): boolean => (cloud ? slot < cloud.count : store.isAlive(slot));
+
+  const mark = (): void => {
+    const seen = cloud !== null && hovered >= 0 && shows(hovered) && screen(hovered);
+    if (!seen) {
+      if (ring) ring.hidden = true;
+      return;
+    }
+    if (!ring) {
+      ring = document.createElement("span");
+      ring.className = "v3d-marker";
+      stage.append(ring);
+    }
+    ring.hidden = false;
+    ring.style.transform = `translate(${projected[0]}px, ${projected[1]}px)`;
+    ring.style.borderColor = css(view.style["hover-color"]);
+  };
+
+  const slots = (from: number, to: number): number[] =>
+    cloud
+      ? Array.from({ length: Math.max(0, Math.min(to, cloud.count) - from) }, (_, i) => from + i)
+      : alive().slice(from, to);
 
   const alive = (): number[] => {
     const out: number[] = [];
@@ -379,8 +454,8 @@ export function pointPlot(container: HTMLElement, options: PointPlotOptions, kin
 
   const table = opts.table === false ? null : a11y(card, {
     columns: ["ID", "Series", "x", "y", "z", ...(kind.value ? [kind.value] : [])],
-    count: () => store.alive,
-    rows: (from, to) => alive().slice(from, to).map((s) => {
+    count: total,
+    rows: (from, to) => slots(from, to).map((s) => {
       const p = point(s);
       return [p.id === undefined ? "" : String(p.id), p.series, String(p.x), String(p.y), String(p.z), ...(kind.value ? [String(p.value)] : [])];
     }),
@@ -400,14 +475,20 @@ export function pointPlot(container: HTMLElement, options: PointPlotOptions, kin
     click(at, additive) {
       const slot = pick(at);
       events.emit("click", slot < 0 ? null : point(slot));
+      if (cloud) return;
       if (slot >= 0) toggle(slot, additive);
       else if (!additive) applySelection([]);
     },
     step(direction) {
-      const list = alive();
-      if (!list.length) return;
-      const at = list.indexOf(cursor);
-      cursor = list[at < 0 ? 0 : (at + direction + list.length) % list.length]!;
+      if (cloud) {
+        if (!cloud.count) return;
+        cursor = cursor < 0 ? 0 : (cursor + direction + cloud.count) % cloud.count;
+      } else {
+        const list = alive();
+        if (!list.length) return;
+        const at = list.indexOf(cursor);
+        cursor = list[at < 0 ? 0 : (at + direction + list.length) % list.length]!;
+      }
       setHover(cursor);
       if (screen(cursor)) pointer = [projected[0], projected[1]];
       pointerMoved = false;
@@ -415,7 +496,7 @@ export function pointPlot(container: HTMLElement, options: PointPlotOptions, kin
       invalidate();
     },
     confirm() {
-      if (cursor >= 0 && store.isAlive(cursor)) toggle(cursor, true);
+      if (!cloud && cursor >= 0 && store.isAlive(cursor)) toggle(cursor, true);
     },
     escape() {
       pointer = null;
@@ -435,6 +516,7 @@ export function pointPlot(container: HTMLElement, options: PointPlotOptions, kin
 
   const enqueue = (kind: "add" | "upsert", input: PointInput): void => {
     if (view.destroyed) return;
+    rowsOnly();
     let n = 0;
     skipped += eachRow(input, (row) => {
       feed.push({ kind, row, count: 1 });
@@ -443,7 +525,23 @@ export function pointPlot(container: HTMLElement, options: PointPlotOptions, kin
     feed.arrived(n);
   };
 
-  const handle: PointPlotHandle = {
+  const handle: ArrayPlotHandle = {
+    setArrays(arrays) {
+      if (view.destroyed) return;
+      if (!kind.arrays) throw new V3DError("invalid-input", `${kind.ariaLabel} does not draw typed arrays`);
+      const next = new Cloud(arrays);
+      feed.clear();
+      store.clear();
+      selected.clear();
+      hovered = cursor = -1;
+      cloud = next;
+      built = null;
+      frame.changed(true);
+      invalidate();
+      events.emit("datacommit", { rows: next.count, total: next.count });
+      table?.refresh();
+      table?.announce(`${next.count} points`);
+    },
     setData(data) {
       if (view.destroyed) return;
       const rows: PointRow[] = [];
@@ -454,11 +552,13 @@ export function pointPlot(container: HTMLElement, options: PointPlotOptions, kin
     upsertData: (rows) => enqueue("upsert", rows),
     patchData(changes) {
       if (view.destroyed) return;
+      rowsOnly();
       for (const c of changes) feed.push({ kind: "patch", change: c });
       feed.arrived(changes.length);
     },
     removeData(ids) {
       if (view.destroyed) return;
+      rowsOnly();
       for (const id of ids) feed.push({ kind: "remove", id });
       feed.arrived(ids.length);
     },
@@ -510,7 +610,7 @@ export function pointPlot(container: HTMLElement, options: PointPlotOptions, kin
     getDiagnostics: () => ({
       ...feed.stats(),
       renderer: view.renderer.kind,
-      points: store.alive,
+      points: total(),
       skippedRows: skipped,
       evictedRows: store.evicted,
       draws: view.draws,
@@ -521,7 +621,7 @@ export function pointPlot(container: HTMLElement, options: PointPlotOptions, kin
       return JSON.stringify({
         camera: view.camera.state,
         selected: [...selected].map((s) => store.ids[s] ?? null),
-        data: alive().map((s) => point(s)),
+        data: cloud ? [] : alive().map((s) => point(s)),
       });
     },
     destroy() {
@@ -534,6 +634,7 @@ export function pointPlot(container: HTMLElement, options: PointPlotOptions, kin
       table?.destroy();
       feed.clear();
       store.clear();
+      cloud = null;
       events.clear();
     },
   };

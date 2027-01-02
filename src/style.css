@@ -37,6 +37,7 @@
   color: var(--_v3d-tooltip-color);
   border: 1px solid var(--_v3d-tooltip-border);
   border-radius: var(--_v3d-tooltip-radius);
+  box-shadow: var(--_v3d-tooltip-shadow);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   pointer-events: none;
@@ -50,7 +51,7 @@
 .v3d-data-nav button:disabled { opacity: 0.5; }
 .v3d-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .v3d-colorbar { position: absolute; top: 12px; right: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; color: var(--_v3d-muted); pointer-events: none; }
-.v3d-colorbar i { width: 12px; height: 96px; border-radius: 2px; }
+.v3d-colorbar i { width: var(--_v3d-colorbar-width); height: var(--_v3d-colorbar-height); border-radius: 2px; }
 .v3d-colorbar[hidden], .v3d-marker[hidden] { display: none; }
 .v3d-marker { position: absolute; left: 0; top: 0; width: 10px; height: 10px; margin: -7px 0 0 -7px; border: 2px solid; border-radius: 50%; pointer-events: none; }
 .v3d-texts { position: absolute; inset: 0; pointer-events: none; }

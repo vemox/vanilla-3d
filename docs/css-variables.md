@@ -28,6 +28,10 @@ Colour defaults are listed as dark / light / high contrast.
 | `--v3d-grid-color` | color | `#ffffff09` / `#00000030` / `#ffffff80` |  | `--charts-grid-color` | Grid lines |
 | `--v3d-grid-width` | length | `1` | 0 – 8 | `--charts-grid-width` | Width of grid lines |
 | `--v3d-point-size` | length | `6` | 1 – 64 |  | Point diameter |
+| `--v3d-cloud-point-size` | length | `2` | 1 – 16 |  | Point diameter when the points come from `setArrays` |
+| `--v3d-cloud-color` | text | `height` |  |  | Colour of points from `setArrays` without series: `height` follows the colormap along y, `series` uses series 1 |
+| `--v3d-cloud-fog` | number | `0.35` | 0 – 1 |  | How far distant points of `setArrays` fade into the background |
+| `--v3d-cloud-depth-shade` | number | `0.6` | 0 – 1 |  | Shading at depth edges of points from `setArrays`; 0 is none |
 | `--v3d-line-width` | length | `2` | 0 – 32 | `--charts-line-width` | Width of data lines |
 | `--v3d-bubble-max-size` | length | `36` | 2 – 200 |  | Diameter of the largest bubble |
 | `--v3d-bubble-outline-width` | length | `1` | 0 – 8 |  | Gap in the background colour around a bubble |
@@ -35,6 +39,14 @@ Colour defaults are listed as dark / light / high contrast.
 | `--v3d-ambient` | number | `0.55` | 0 – 1 |  | Light on faces turned away from the light; 1 is flat colour |
 | `--v3d-gloss` | number | `0.5` | 0 – 1 |  | Strength of highlights on lit shapes; 0 is matte |
 | `--v3d-floor-glow` | number | `0.6` | 0 – 1 |  | Soft shadow or coloured light that the data casts on the floor; 0 is none |
+| `--v3d-light-color` | color | `#ffffff` / `#ffffff` / `#ffffff` |  |  | Colour of the light on shaded shapes |
+| `--v3d-light-azimuth` | number | `0` | -180 – 180 |  | Degrees by which the light is turned sideways from its usual place |
+| `--v3d-light-elevation` | number | `0` | -90 – 90 |  | Degrees by which the light is raised or lowered from its usual place |
+| `--v3d-shininess` | number | `1` | 0.1 – 8 |  | Sharpness of highlights; above 1 is tighter, below 1 is broader |
+| `--v3d-rim-light` | number | `1` | 0 – 4 |  | Strength of the light along the edges of shaded shapes |
+| `--v3d-colorbar-width` | length | `12` | 2 – 64 |  | Width of the colour bar |
+| `--v3d-colorbar-height` | length | `96` | 16 – 1000 |  | Height of the colour bar |
+| `--v3d-tooltip-shadow` | text | `none` |  |  | Box shadow of the tooltip |
 | `--v3d-update-duration` | time | `300` | 0 – 5000 | `--charts-update-duration` | Length of data transitions, such as `300ms` |
 | `--v3d-colormap-low` | color | `#440154` / `#440154` / `#440154` |  | `--charts-heat-low` | Colour of the lowest value (the default stops are viridis-like and colour-blind safe) |
 | `--v3d-colormap-mid` | color | `#21918c` / `#21918c` / `#21918c` |  | `--charts-heat-mid` | Colour of the middle value |

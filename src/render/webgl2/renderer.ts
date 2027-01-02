@@ -1,9 +1,10 @@
 import { linear, type Rgba } from "../../core/theme.ts";
 import type { PointStore } from "../../core/store.ts";
 import type { Renderer, Scene } from "../scene.ts";
+import { CloudPass, type CloudPrograms } from "./cloud.ts";
 import { FLAT, floor, FLOOR_SHADERS, type Floor } from "./floor.ts";
 import { PLAIN, setLight } from "./light.ts";
-import { COPY_FS, COPY_VS, LINE_FS, LINE_VS, POINT_FS, POINT_VS } from "./shaders.ts";
+import { CLOUD_FS, CLOUD_VS, COPY_FS, COPY_VS, SHADE_FS, LINE_FS, LINE_VS, POINT_FS, POINT_VS } from "./shaders.ts";
 
 interface Program {
   handle: WebGLProgram;
@@ -50,6 +51,14 @@ class Gpu {
   private height = 0;
   private samples: number;
   readonly gl: WebGL2RenderingContext;
+  private clouds: CloudPrograms | null = null;
+
+  get cloud(): CloudPrograms {
+    return (this.clouds ??= {
+      points: compile(this.gl, CLOUD_VS, CLOUD_FS),
+      shade: compile(this.gl, COPY_VS, SHADE_FS),
+    });
+  }
 
   constructor(gl: WebGL2RenderingContext) {
     this.gl = gl;
@@ -124,6 +133,7 @@ class Buffers {
   private lineBuffers = new Map<Float32Array, WebGLBuffer>();
   private capacity = 0;
   private gpu: Gpu;
+  private cloud: CloudPass | null = null;
 
   constructor(gpu: Gpu) {
     this.gpu = gpu;
@@ -183,6 +193,16 @@ class Buffers {
   draw(scene: Scene): void {
     const gl = this.gpu.gl;
     const { width, height } = scene;
+    if (scene.cloud) {
+      this.cloud ??= new CloudPass(gl, this.gpu.cloud);
+      this.cloud.draw(scene, () => {
+        this.content(scene);
+        gl.depthMask(true);
+      });
+      return;
+    }
+    this.cloud?.destroy();
+    this.cloud = null;
     const heavy = (scene.points?.used ?? 0) > MANY || scene.layers?.some((layer) => layer.heavy);
     const samples = heavy ? 1 : Math.max(1, Math.min(2, Math.sqrt(PIXELS / (width * height)), this.gpu.limit / Math.max(width, height)));
     const wide = Math.round(width * samples), tall = Math.round(height * samples);
@@ -310,6 +330,7 @@ class Buffers {
 
   destroy(): void {
     const gl = this.gpu.gl;
+    this.cloud?.destroy();
     for (const buffer of [this.position, this.size, this.meta, ...this.lineBuffers.values()]) gl.deleteBuffer(buffer);
     gl.deleteVertexArray(this.vao);
     gl.deleteVertexArray(this.lineVao);

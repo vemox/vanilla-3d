@@ -149,7 +149,7 @@ export function boxLayer(state: BoxState): Layer {
       }
       g.uniformMatrix4fv(u("matrix"), false, scene.matrix);
       g.uniform1f(u("progress"), state.progress);
-      setLight(g, program!, scene.matrix, { "floor-glow": 0, gloss: scene.look?.gloss ?? 0, ambient: state.ambient });
+      setLight(g, program!, scene.matrix, { ...scene.look, "floor-glow": 0, gloss: scene.look?.gloss ?? 0, ambient: state.ambient });
       g.uniform1f(u("dim"), state.dim);
       g.uniform3fv(u("palette"), scene.palette.flatMap(toLinear));
       g.uniform3f(u("hoverColor"), ...toLinear(state.hover));

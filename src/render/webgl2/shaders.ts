@@ -105,3 +105,59 @@ void main() {
   vec3 c = textureLod(source, (gl_FragCoord.xy - offset) * ratio, 0.0).rgb;
   outColor = vec4(mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c)), 1.0);
 }`;
+
+export const CLOUD_VS: string = `#version 300 es
+layout(location=0) in vec3 position;
+layout(location=1) in uint kind;
+uniform mat4 matrix;
+uniform vec3 offset, span, back;
+uniform vec3 palette[12], ramp[3];
+uniform float size, fog;
+uniform int ramped;
+flat out vec3 color;
+void main() {
+  gl_Position = kind == 65535u ? vec4(2.0, 2.0, 2.0, 1.0) : matrix * vec4(position * span + offset, 1.0);
+  gl_PointSize = size;
+  float t = 0.12 + 0.88 * position.y;
+  vec3 base = ramped == 1 ? (t < 0.5 ? mix(ramp[0], ramp[1], t * 2.0) : mix(ramp[1], ramp[2], t * 2.0 - 1.0)) : palette[int(kind) % 12];
+  float away = clamp((gl_Position.w - matrix[3][3] + 1.7) / 3.4, 0.0, 1.0);
+  color = mix(base, back, away * fog);
+}`;
+
+export const CLOUD_FS: string = `#version 300 es
+precision highp float;
+uniform float size;
+flat in vec3 color;
+out vec4 outColor;
+void main() {
+  if (size >= 3.0 && length(gl_PointCoord - 0.5) > 0.5) discard;
+  outColor = vec4(color, 1.0);
+}`;
+
+export const SHADE_FS: string = `#version 300 es
+precision highp float;
+precision highp int;
+uniform sampler2D source;
+uniform highp sampler2D depths;
+uniform ivec2 origin;
+uniform float strength, near, far;
+out vec4 outColor;
+float seen(ivec2 p) {
+  float z = texelFetch(depths, clamp(p, ivec2(0), textureSize(depths, 0) - 1), 0).r;
+  return z >= 1.0 ? 0.0 : log2(2.0 * near * far / (far + near - (z * 2.0 - 1.0) * (far - near)));
+}
+void main() {
+  ivec2 p = ivec2(gl_FragCoord.xy) - origin;
+  vec3 c = texelFetch(source, p, 0).rgb;
+  float d = seen(p);
+  if (d != 0.0 && strength > 0.0) {
+    float sum = 0.0;
+    ivec2 around[4] = ivec2[4](ivec2(2, 0), ivec2(-2, 0), ivec2(0, 2), ivec2(0, -2));
+    for (int i = 0; i < 4; i++) {
+      float other = seen(p + around[i]);
+      if (other != 0.0) sum += clamp(d - other, 0.0, 0.06);
+    }
+    c *= exp(-sum * 12.0 * strength);
+  }
+  outColor = vec4(mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c)), 1.0);
+}`;

@@ -34,6 +34,18 @@ export function canvasRenderer(canvas: HTMLCanvasElement): Renderer | null {
         ctx.stroke();
       }
       for (const layer of scene.layers ?? []) layer.canvas(ctx, scene);
+      if (scene.cloud) {
+        const { data, size, ramp } = scene.cloud;
+        const { x, y, z, series } = data.arrays;
+        const low = data.bounds?.[1] ?? 0, span = (data.bounds?.[4] ?? 1) - low || 1;
+        const step = Math.max(1, Math.floor(data.count / CANVAS_LIMIT));
+        for (let i = 0; i < data.count; i += step) {
+          if (!project(a, matrix, (x[i]! - center[0]) * scale[0], (y[i]! - center[1]) * scale[1], (z[i]! - center[2]) * scale[2], w, h)) continue;
+          const t = (y[i]! - low) / span;
+          ctx.fillStyle = css(ramp ? ramp[t < 0.33 ? 0 : t < 0.66 ? 1 : 2]! : scene.palette[(series?.[i] ?? 0) % 12]!);
+          ctx.fillRect(a[0] - size / 2, a[1] - size / 2, size, size);
+        }
+      }
       if (!points) return;
       if (points.alive > CANVAS_LIMIT) {
         ctx.fillStyle = css(scene.palette[0]!);
