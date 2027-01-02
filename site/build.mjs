@@ -4,6 +4,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { fileURLToPath } from "node:url";
 import { sizes } from "../scripts/size.mjs";
 import { entries } from "../changelog/sync.mjs";
+import { seoFiles } from "./docs-kit/seo.js";
 
 const at = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 if (!existsSync(at("dist/index.js"))) {
@@ -38,4 +39,5 @@ const meta = {
 };
 writeFileSync(`${out}/app/meta.js`, `export default ${JSON.stringify(meta)};\n`);
 writeFileSync(`${out}/.nojekyll`, "");
+for (const [file, text] of seoFiles(readFileSync(at("site/index.html"), "utf8"), { name: "Vanilla 3D", base: "https://vemox.github.io/vanilla-3d/" })) writeFileSync(`${out}/${file}`, text);
 console.log(`site/dist is ready (${pkg.version})`);

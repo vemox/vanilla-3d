@@ -1,9 +1,9 @@
 {
   "name": "@vemox/vanilla-3d",
-  "version": "0.1.1",
+  "version": "1.0.0",
   "description": "Zero-dependency 3D plots on canvas for TypeScript and JavaScript.",
-  "license": "Apache-2.0",
-  "author": "vemox",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "author": "Vemox (https://vemox.de)",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/vemox/vanilla-3d.git"
@@ -755,6 +755,9 @@
     "./package.json": "./package.json"
   },
   "files": [
+    "COMMERCIAL.md",
+    "LICENSING.md",
+    "licenses",
     "dist"
   ],
   "scripts": {

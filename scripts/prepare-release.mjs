@@ -33,7 +33,7 @@ writeFileSync(at("package.json"), JSON.stringify(pkg, null, 2) + "\n");
 
 const readme = readFileSync(at("README.md"), "utf8")
   .replace(/(src|srcset)="docs\//g, `$1="https://raw.githubusercontent.com/${repo}/${tag}/docs/`)
-  .replace(/\]\(((?:docs|LICENSE|\.github)[^)]*)\)/g, `](https://github.com/${repo}/blob/${tag}/$1)`);
+  .replace(/\]\(((?:docs|LICENSE|LICENSING|COMMERCIAL|licenses|\.github)[^)]*)\)/g, `](https://github.com/${repo}/blob/${tag}/$1)`);
 writeFileSync(at("README.md"), readme);
 
 if (process.env.GITHUB_OUTPUT) {

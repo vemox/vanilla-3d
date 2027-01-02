@@ -2,6 +2,9 @@
 
 Zero-dependency 3D plots on canvas. **Early development.** 179 plots exist, all partial; `xrAdapter` is not implemented. Only the first nine have demos, goldens and browser checks. See `docs/STATUS.md`.
 
+> **Licensing change in 1.0.0.** Vanilla 3D is source-available: free for noncommercial use, and commercial use needs a license.
+> Versions up to 0.1.1 stay available under Apache 2.0. [What changes for you](LICENSING.md)
+
 ```ts
 // tree-shaken
 import { scatter3D } from "@vemox/vanilla-3d";
@@ -63,3 +66,13 @@ npm run site:check
 
 `.github/workflows/pages.yml` publishes the site on every push to `main`. `release.yml` publishes to npm and JSR on a version
 tag. Release notes live in [changelog/](changelog/README.md).
+
+## License
+
+Vanilla 3D is source-available software by [Vemox](https://vemox.de).
+
+- **Noncommercial use is free** under the [PolyForm Noncommercial License 1.0.0](LICENSE).
+- **Commercial use needs a license**: commercial websites, SaaS, paid applications, commercial products, internal business
+  applications, client projects and commercial integrations. See [plans and terms](COMMERCIAL.md) and the
+  [pricing page](https://vemox.github.io/vanilla-3d/pricing.html).
+- Versions up to 0.1.1 were released under Apache 2.0 and [stay available under it](LICENSING.md).

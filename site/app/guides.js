@@ -4,6 +4,8 @@ import { VARS } from "../lib/core/theme.js";
 import { CATALOG } from "./catalog.js";
 import { apiReference } from "../docs-kit/api.js";
 import { speedGuide } from "./speed.js";
+import { licensingGuide } from "../docs-kit/pages/licensing.js";
+import { pricing } from "./pricing.js";
 
 /** Plain text with `code` spans. */
 export const rich = (text) => String(text).split("`").map((part, i) => (i % 2 ? h("code", {}, part) : part));
@@ -19,6 +21,7 @@ export const guides = [
       { title: "First plot", body: js('import { scatter3D } from "@vemox/vanilla-3d";\nimport "@vemox/vanilla-3d/style.css";\n\nconst plot = scatter3D(document.querySelector("#points"), { data: [{ x: 1, y: 2, z: 3 }] });\nplot.destroy();') },
       { title: "Without a bundler", body: [p("Import one plot through an import map and add the styles from code."), js('import { scatter3D } from "@vemox/vanilla-3d/scatter3D";\nimport { injectStyles } from "@vemox/vanilla-3d/styles";\n\ninjectStyles();')] },
       { title: "Size", body: p("A plot takes the height of its container. If the container has none, `--v3d-plot-height` applies.") },
+      { title: "License", body: h("p", { class: "dk-prose" }, "Free for noncommercial use under PolyForm Noncommercial. Commercial use needs a license from Vemox: see the ", h("a", { href: "#/pricing" }, "pricing page"), " or ", h("a", { href: "#/guides/licensing" }, "find the license you need"), ".") },
     ],
   },
   {
@@ -43,4 +46,5 @@ export const guides = [
     ],
   },
   speedGuide,
+  licensingGuide(pricing),
 ];
